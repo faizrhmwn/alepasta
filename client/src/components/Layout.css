@@ -1,5 +1,7 @@
+/* Hallmark · Kiln · Layout · v2.0.0 */
+
 /* ============================================
-   LAYOUT STYLES
+   LAYOUT
    ============================================ */
 
 .layout {
@@ -11,14 +13,13 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  margin-left: 260px;
-  transition: margin-left 0.3s ease;
+  margin-left: var(--sidebar-w);
   min-width: 0;
 }
 
 .layout-content {
   flex: 1;
-  padding: 2rem;
+  padding: 1.75rem;
   overflow-y: auto;
   min-width: 0;
 }

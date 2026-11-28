@@ -1,25 +1,27 @@
+/* Hallmark · Kiln · RekapBulanan · v2.0.0 */
+
 /* ============================================
-   REKAP BULANAN STYLES
+   REKAP BULANAN
    ============================================ */
 
 .monthly-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
   margin-bottom: 1.5rem;
 }
 
 .monthly-sections {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
 }
 
 .monthly-section-title {
-  font-family: 'Outfit', sans-serif;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 500;
+  color: var(--color-ink-2);
   margin: 0 0 1rem;
   display: flex;
   align-items: center;
@@ -27,12 +29,13 @@
 }
 
 .highlight-row td {
-  background: rgba(241, 196, 15, 0.06) !important;
+  background: var(--color-heat-soft) !important;
+  color: var(--color-ink) !important;
 }
 
 @media (max-width: 1024px) {
   .monthly-stats {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
