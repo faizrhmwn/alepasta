@@ -32,7 +32,18 @@ export default function ReceiptModal({ group, onClose }) {
   const totalDiscount = group.reduce((s, x) => s + Number(x.discount || 0), 0)
   const totalPrice = group.reduce((s, x) => s + Number(x.totalPrice || 0), 0)
   const subtotal = totalPrice + totalDiscount
-  const receiptNo = first.transactionId ? first.transactionId.slice(-8) : `#${first.id || '-'}`
+  // Parse transactionId: tx-20261202-bis2-02-name → "BIS2-02"
+  const receiptNo = (() => {
+    if (!first.transactionId) return `#${first.id || '-'}`
+    const parts = first.transactionId.split('-')
+    // parts: ['tx','20261202','bis2','02','name'] or fallback to last 6 chars
+    if (parts.length >= 4) {
+      const bis = parts[2] ? parts[2].toUpperCase() : ''
+      const seq = parts[3] || ''
+      return bis && seq ? `${bis}-${seq}` : first.transactionId.slice(-6)
+    }
+    return first.transactionId.slice(-6)
+  })()
   const uniqueNotes = [...new Set(group.map((g) => g.notes).filter(Boolean))]
 
   async function handleConnect() {
