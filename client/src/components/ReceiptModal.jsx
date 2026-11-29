@@ -109,6 +109,7 @@ export default function ReceiptModal({ group, onClose }) {
         </div>
 
         <div className="receipt-paper" id="printable-receipt">
+          <img src="/logo-alepasta.png" alt="Alepasta" className="receipt-logo" />
           <div className="receipt-brand">ALEPASTA</div>
           <div className="receipt-tagline">Forget Your Diet, Come and Try It!</div>
           <div className="receipt-contact">IG: @alepasta.co · 0813-9010-8787</div>

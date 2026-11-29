@@ -131,7 +131,63 @@ function encodeAscii(str) {
   return bytes
 }
 
-export function buildEscPosReceipt(group) {
+async function loadLogoEscPosBytes(src = '/logo-alepasta.png', targetWidth = 192) {
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image()
+      el.crossOrigin = 'anonymous'
+      el.onload = () => resolve(el)
+      el.onerror = reject
+      el.src = src
+    })
+
+    const width = Math.ceil(targetWidth / 8) * 8 // multiple of 8
+    const height = Math.max(1, Math.round((img.height / img.width) * width))
+
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, width, height)
+    ctx.drawImage(img, 0, 0, width, height)
+
+    const { data } = ctx.getImageData(0, 0, width, height)
+    const bytesPerRow = width / 8
+    const bitmap = new Uint8Array(bytesPerRow * height)
+
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const idx = (y * width + x) * 4
+        const a = data[idx + 3] / 255
+        const lum = (0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2]) * a + 255 * (1 - a)
+        if (lum < 140) {
+          bitmap[y * bytesPerRow + (x >> 3)] |= 0x80 >> (x & 7)
+        }
+      }
+    }
+
+    // GS v 0 m xL xH yL yH [data]
+    const header = new Uint8Array([
+      GS,
+      0x76,
+      0x30,
+      0x00,
+      bytesPerRow & 0xff,
+      (bytesPerRow >> 8) & 0xff,
+      height & 0xff,
+      (height >> 8) & 0xff,
+    ])
+    const out = new Uint8Array(header.length + bitmap.length)
+    out.set(header, 0)
+    out.set(bitmap, header.length)
+    return out
+  } catch {
+    return null
+  }
+}
+
+export function buildEscPosReceipt(group, logoBytes = null) {
   const first = group[0] || {}
   const dateObj = first.createdAt ? new Date(first.createdAt) : new Date()
   const dateStr = first.saleDate || dateObj.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' })
@@ -154,8 +210,12 @@ export function buildEscPosReceipt(group) {
   // Init
   pushBytes(ESC, 0x40)
 
-  // Header (Center + Double Size)
+  // Header (Center + Logo + Double Size)
   pushBytes(ESC, 0x61, 0x01) // center
+  if (logoBytes) {
+    chunks.push(logoBytes)
+    pushText('')
+  }
   pushBytes(GS, 0x21, 0x11)  // double width & height
   pushBytes(ESC, 0x45, 0x01) // bold on
   pushText('ALEPASTA')
@@ -229,7 +289,8 @@ export async function printReceiptBluetooth(group) {
     await connectBluetoothPrinter()
   }
 
-  const data = buildEscPosReceipt(group)
+  const logoBytes = await loadLogoEscPosBytes('/logo-alepasta.png', 192)
+  const data = buildEscPosReceipt(group, logoBytes)
   const chunkSize = 20 // safe MTU for all BLE thermal printers
   for (let i = 0; i < data.length; i += chunkSize) {
     const slice = data.slice(i, i + chunkSize)

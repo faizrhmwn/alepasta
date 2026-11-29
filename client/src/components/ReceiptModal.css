@@ -63,6 +63,14 @@
   margin: 0 auto;
 }
 
+.receipt-logo {
+  display: block;
+  margin: 0 auto 0.35rem;
+  max-width: 96px;
+  height: auto;
+  filter: grayscale(100%) contrast(150%);
+}
+
 .receipt-brand {
   text-align: center;
   font-size: 18px;
@@ -155,5 +163,10 @@
     background: var(--color-print-paper);
     color: var(--color-print-ink);
     font-size: 11px;
+  }
+
+  #printable-receipt .receipt-logo {
+    max-width: 28mm;
+    filter: grayscale(100%) contrast(180%);
   }
 }
