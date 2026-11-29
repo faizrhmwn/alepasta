@@ -351,29 +351,29 @@ export function printReceiptBrowser(group) {
 <meta charset="utf-8" />
 <title>Struk Alepasta</title>
 <style>
-  @page { size: 58mm auto; margin: 2mm; }
+  @page { margin: 8mm; }
   html, body {
     margin: 0;
     padding: 0;
     background: #ffffff;
     color: #000000;
     font-family: "Courier New", Courier, monospace;
-    font-size: 11px;
-    line-height: 1.4;
-    width: 54mm;
+    font-size: 14px;
+    line-height: 1.5;
+    width: 100%;
   }
-  .wrap { width: 54mm; padding: 2mm 0; }
+  .wrap { width: 100%; padding: 4px 0; box-sizing: border-box; }
   .center { text-align: center; }
-  .logo { display: block; margin: 0 auto 4px; max-width: 26mm; height: auto; filter: grayscale(100%) contrast(180%); }
-  .brand { font-size: 16px; font-weight: 700; letter-spacing: 1px; }
-  .tagline { font-size: 10px; font-weight: 700; margin-top: 2px; }
-  .contact { font-size: 9px; margin-top: 2px; }
-  .div { border-top: 1px dashed #000000; margin: 6px 0; }
-  .row { display: flex; justify-content: space-between; gap: 4px; }
-  .item { margin-bottom: 4px; }
+  .logo { display: block; margin: 0 auto 6px; max-width: 110px; height: auto; filter: grayscale(100%) contrast(180%); }
+  .brand { font-size: 22px; font-weight: 700; letter-spacing: 1px; }
+  .tagline { font-size: 13px; font-weight: 700; margin-top: 2px; }
+  .contact { font-size: 12px; margin-top: 2px; }
+  .div { border-top: 1px dashed #000000; margin: 10px 0; }
+  .row { display: flex; justify-content: space-between; gap: 8px; }
+  .item { margin-bottom: 8px; }
   .item-name { font-weight: 700; }
-  .total { font-weight: 700; font-size: 13px; margin-top: 2px; }
-  .notes { margin-top: 3px; word-break: break-word; }
+  .total { font-weight: 700; font-size: 18px; margin-top: 4px; }
+  .notes { margin-top: 4px; word-break: break-word; }
 </style>
 </head>
 <body>
