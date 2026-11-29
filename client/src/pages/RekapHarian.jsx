@@ -29,6 +29,7 @@ export default function RekapHarian() {
   const [editForm, setEditForm] = useState({ quantity: 1, orderType: 'Takeaway', paymentMethod: 'Cash', notes: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [receiptGroup, setReceiptGroup] = useState(null)
+  const [receiptIndex, setReceiptIndex] = useState(0)
 
   const fetchRecap = () => {
     setLoading(true)
@@ -288,7 +289,7 @@ export default function RekapHarian() {
                          <button
                            type="button"
                            className="btn btn-ghost btn-sm"
-                           onClick={() => setReceiptGroup(group)}
+                           onClick={() => { setReceiptGroup(group); setReceiptIndex(groupIdx + 1) }}
                            title="Cetak Struk"
                          >
                            🖨️ Struk
@@ -392,7 +393,7 @@ export default function RekapHarian() {
       )}
 
       {receiptGroup && (
-        <ReceiptModal group={receiptGroup} onClose={() => setReceiptGroup(null)} />
+        <ReceiptModal group={receiptGroup} receiptIndex={receiptIndex} onClose={() => setReceiptGroup(null)} />
       )}
     </div>
   )

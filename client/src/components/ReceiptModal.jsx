@@ -12,7 +12,7 @@ import {
 import { showToast } from '../utils/toast'
 import './ReceiptModal.css'
 
-export default function ReceiptModal({ group, onClose }) {
+export default function ReceiptModal({ group, receiptIndex = 1, onClose }) {
   const [printerName, setPrinterName] = useState(getConnectedPrinterName())
   const [printing, setPrinting] = useState(false)
   const [connecting, setConnecting] = useState(false)
@@ -32,7 +32,15 @@ export default function ReceiptModal({ group, onClose }) {
   const totalDiscount = group.reduce((s, x) => s + Number(x.discount || 0), 0)
   const totalPrice = group.reduce((s, x) => s + Number(x.totalPrice || 0), 0)
   const subtotal = totalPrice + totalDiscount
-  const receiptNo = first.id || '-'
+  // Format: DDMMYY-01 (tanggal + urutan trx di hari itu)
+  const receiptNo = (() => {
+    const d = new Date(dateStr)
+    const dd = String(d.getDate()).padStart(2, '0')
+    const mm = String(d.getMonth() + 1).padStart(2, '0')
+    const yy = String(d.getFullYear()).slice(-2)
+    const seq = String(receiptIndex).padStart(2, '0')
+    return `${dd}${mm}${yy}-${seq}`
+  })()
   const uniqueNotes = [...new Set(group.map((g) => g.notes).filter(Boolean))]
 
   async function handleConnect() {
