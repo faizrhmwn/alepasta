@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import StatCard from '../components/StatCard'
+import ReceiptModal from '../components/ReceiptModal'
 import { getDailyRecap, deleteSale, updateSale } from '../utils/api'
 import {
   formatRupiah,
@@ -27,6 +28,7 @@ export default function RekapHarian() {
   const [editingSale, setEditingSale] = useState(null)
   const [editForm, setEditForm] = useState({ quantity: 1, orderType: 'Takeaway', paymentMethod: 'Cash', notes: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [receiptGroup, setReceiptGroup] = useState(null)
 
   const fetchRecap = () => {
     setLoading(true)
@@ -135,14 +137,12 @@ export default function RekapHarian() {
           type="date"
           className="form-input"
           value={selectedDate}
-          max={today}
           onChange={handleDateChange}
           style={{ width: 'auto' }}
         />
         <button
           className="btn btn-ghost rekap-nav-btn"
           onClick={() => changeDate(1)}
-          disabled={isToday}
         >
           ▶
         </button>
@@ -281,8 +281,18 @@ export default function RekapHarian() {
                            {firstSale.paymentMethod || 'Cash'}
                          </span>
                        </div>
-                       <div style={{ fontWeight: 'bold', color: 'var(--red)', fontSize: '0.9rem' }}>
-                         {formatRupiah(totalGroupPrice)}
+                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                         <span style={{ fontWeight: 'bold', color: 'var(--red)', fontSize: '0.9rem' }}>
+                           {formatRupiah(totalGroupPrice)}
+                         </span>
+                         <button
+                           type="button"
+                           className="btn btn-ghost btn-sm"
+                           onClick={() => setReceiptGroup(group)}
+                           title="Cetak Struk"
+                         >
+                           🖨️ Struk
+                         </button>
                        </div>
                     </div>
                     <div style={{ padding: '8px 0' }}>
@@ -379,6 +389,10 @@ export default function RekapHarian() {
             </form>
           </div>
         </div>
+      )}
+
+      {receiptGroup && (
+        <ReceiptModal group={receiptGroup} onClose={() => setReceiptGroup(null)} />
       )}
     </div>
   )

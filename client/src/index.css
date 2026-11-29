@@ -3,11 +3,10 @@
  * axes: dark/high-contrast-serif/warm · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H4 E3 S4 R3 V3 · weakest: S, Boska figures dominate each card */
 
-@import url('https://api.fontshare.com/v2/css?f[]=boska@500&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap');
 
 :root {
-  /* Kiln ember colourway */
+  /* Kiln ember colourway (Dark) */
   --color-paper:   oklch(13% 0.012 40);
   --color-paper-2: oklch(17.5% 0.016 40);
   --color-paper-3: oklch(22% 0.018 40);
@@ -47,18 +46,20 @@
   --color-danger-ring:   oklch(62% 0.22 25 / 0.30);
   --color-paper-3-soft:  oklch(22% 0.018 40 / 0.8);
   --color-spinner-track: oklch(96% 0.01 80 / 0.2);
+  --color-print-paper:   oklch(99% 0.004 80);
+  --color-print-ink:     oklch(14% 0.01 40);
 
   /* Typography */
-  --font-display: "Boska", "Iowan Old Style", Georgia, serif;
-  --font-body:    "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-body:    "Geist", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono:    "Geist Mono", ui-monospace, monospace;
 
   /* Type scale */
   --text-display:   clamp(52px, 5.8vw, 84px);
   --text-display-s: clamp(38px, 4.2vw, 60px);
   --text-section:   clamp(32px, 3.6vw, 52px);
-  --text-title:     25px;
-  --text-lead:      21px;
+  --text-title:     24px;
+  --text-lead:      20px;
   --text-md:        16px;
   --text-sm:        14px;
   --text-xs:        12px;
@@ -70,11 +71,11 @@
   --rule-hair:   1px;
 
   /* Shadow */
-  --shadow-card: 0 50px 90px -30px oklch(8% 0.01 40 / 0.5);
+  --shadow-card: 0 24px 60px -20px oklch(8% 0.01 40 / 0.45);
 
   /* Tracking */
   --tracking-display: -0.02em;
-  --display-weight: 500;
+  --display-weight: 700;
 
   /* Motion */
   --dur-short: 120ms;
@@ -84,6 +85,47 @@
   /* Layout */
   --sidebar-w: 220px;
   --header-h:  56px;
+}
+
+/* Kiln Bisque colourway (Light Mode) */
+[data-theme="light"] {
+  --color-paper:         oklch(96.5% 0.014 80);
+  --color-paper-2:       oklch(99.5% 0.006 80);
+  --color-paper-3:       oklch(93% 0.018 78);
+  --color-ink:           oklch(20% 0.02 40);
+  --color-ink-2:         oklch(34% 0.02 45);
+  --color-muted:         oklch(48% 0.025 50);
+  --color-rule:          oklch(20% 0.02 40 / 0.12);
+  --color-accent:        oklch(54% 0.19 38);
+  --color-accent-ink:    oklch(99% 0.005 80);
+  --color-focus:         oklch(54% 0.19 38);
+  --color-success:       oklch(48% 0.17 145);
+  --color-danger:        oklch(52% 0.21 25);
+  --color-rule-strong:   oklch(20% 0.02 40 / 0.25);
+  --color-scrim:         oklch(20% 0.02 40 / 0.55);
+  --color-accent-tint:   oklch(54% 0.19 38 / 0.12);
+  --color-accent-soft:   oklch(54% 0.19 38 / 0.06);
+  --color-accent-ring:   oklch(54% 0.19 38 / 0.30);
+  --color-accent-glow:   oklch(54% 0.19 38 / 0.35);
+  --color-focus-ring:    oklch(54% 0.19 38 / 0.18);
+  --color-selection:     oklch(54% 0.19 38 / 0.25);
+  --color-heat-soft:     oklch(54% 0.19 38 / 0.08);
+  --color-success-tint:  oklch(48% 0.17 145 / 0.12);
+  --color-danger-tint:   oklch(52% 0.21 25 / 0.12);
+  --color-danger-ring:   oklch(52% 0.21 25 / 0.30);
+  --color-paper-3-soft:  oklch(90% 0.02 78);
+  --color-spinner-track: oklch(20% 0.02 40 / 0.18);
+  --shadow-card:         0 16px 40px -16px oklch(20% 0.02 40 / 0.16);
+}
+
+[data-theme="light"] input[type="date"],
+[data-theme="light"] input[type="month"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] input[type="date"],
+[data-theme="dark"] input[type="month"] {
+  color-scheme: dark;
 }
 
 /* ============================================

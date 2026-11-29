@@ -87,7 +87,6 @@ export default function RekapRentang() {
             type="date"
             className="form-input"
             value={startDate}
-            max={today}
             onChange={(e) => setStartDate(e.target.value)}
             style={{ width: 'auto' }}
           />
@@ -98,7 +97,6 @@ export default function RekapRentang() {
             type="date"
             className="form-input"
             value={endDate}
-            max={today}
             onChange={(e) => setEndDate(e.target.value)}
             style={{ width: 'auto' }}
           />

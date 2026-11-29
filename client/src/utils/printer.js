@@ -1,0 +1,230 @@
+// ESC/POS Thermal Printer Utility (58mm, Web Bluetooth API)
+
+const PRINTER_SERVICES = [
+  '000018f0-0000-1000-8000-00805f9b34fb', // Standard BLE Thermal Printer
+  '49535343-fe7d-4ae5-8fa9-9fafd205e455', // ISSC / Microchip
+  'e7810a71-73ae-499d-8c15-faa9aef0c3f2', // Star / Generic
+  '0000ff00-0000-1000-8000-00805f9b34fb', // Generic FF00
+  '0000ffe0-0000-1000-8000-00805f9b34fb', // Generic FFE0
+  '0000fee7-0000-1000-8000-00805f9b34fb', // Generic FEE7
+]
+
+let cachedDevice = null
+let cachedCharacteristic = null
+
+export function isBluetoothSupported() {
+  return typeof navigator !== 'undefined' && 'bluetooth' in navigator
+}
+
+export function getConnectedPrinterName() {
+  if (cachedDevice?.gatt?.connected && cachedCharacteristic) {
+    return cachedDevice.name || 'Printer Bluetooth'
+  }
+  return null
+}
+
+export function disconnectBluetoothPrinter() {
+  try {
+    if (cachedDevice?.gatt?.connected) {
+      cachedDevice.gatt.disconnect()
+    }
+  } catch {
+    // ignore disconnect errors
+  }
+  cachedDevice = null
+  cachedCharacteristic = null
+}
+
+export async function connectBluetoothPrinter() {
+  if (!isBluetoothSupported()) {
+    throw new Error('Browser tidak mendukung Web Bluetooth. Gunakan Chrome di Android/Desktop atau gunakan Print Biasa.')
+  }
+
+  const device = await navigator.bluetooth.requestDevice({
+    acceptAllDevices: true,
+    optionalServices: PRINTER_SERVICES,
+  })
+
+  device.addEventListener('gattserverdisconnected', () => {
+    cachedCharacteristic = null
+  })
+
+  const server = await device.gatt.connect()
+  const services = await server.getPrimaryServices()
+
+  let writableChar = null
+  for (const service of services) {
+    try {
+      const chars = await service.getCharacteristics()
+      for (const c of chars) {
+        if (c.properties.writeWithoutResponse || c.properties.write) {
+          writableChar = c
+          break
+        }
+      }
+      if (writableChar) break
+    } catch {
+      // skip inaccessible services
+    }
+  }
+
+  if (!writableChar) {
+    device.gatt.disconnect()
+    throw new Error('Printer Bluetooth tidak memiliki channel tulis (GATT write characteristic) yang kompatibel.')
+  }
+
+  cachedDevice = device
+  cachedCharacteristic = writableChar
+  return device.name || 'Printer Bluetooth'
+}
+
+// ── ESC/POS Helpers ─────────────────────────────────────────────────────────────
+
+const ESC = 0x1b
+const GS = 0x1d
+const LINE_WIDTH = 32 // 58mm paper standard width
+
+function formatRp(amount) {
+  const num = Number(amount || 0)
+  return 'Rp' + num.toLocaleString('id-ID')
+}
+
+function padLine(left, right, width = LINE_WIDTH) {
+  const l = String(left)
+  const r = String(right)
+  const spaces = width - l.length - r.length
+  if (spaces >= 1) {
+    return l + ' '.repeat(spaces) + r
+  }
+  const maxLeft = Math.max(1, width - r.length - 1)
+  return l.slice(0, maxLeft) + ' ' + r
+}
+
+function wrapText(text, width = LINE_WIDTH) {
+  const clean = String(text || '').replace(/\r?\n/g, ' ').trim()
+  if (!clean) return []
+  const lines = []
+  let current = ''
+  for (const word of clean.split(' ')) {
+    if ((current + ' ' + word).trim().length <= width) {
+      current = (current + ' ' + word).trim()
+    } else {
+      if (current) lines.push(current)
+      current = word.slice(0, width)
+    }
+  }
+  if (current) lines.push(current)
+  return lines
+}
+
+function encodeAscii(str) {
+  const clean = String(str)
+    .replace(/[^\x20-\x7E\n]/g, '')
+  const bytes = new Uint8Array(clean.length)
+  for (let i = 0; i < clean.length; i++) {
+    bytes[i] = clean.charCodeAt(i)
+  }
+  return bytes
+}
+
+export function buildEscPosReceipt(group) {
+  const first = group[0] || {}
+  const dateObj = first.createdAt ? new Date(first.createdAt) : new Date()
+  const dateStr = first.saleDate
+    ? first.saleDate.split('-').reverse().join('/')
+    : dateObj.toLocaleDateString('id-ID')
+  const timeStr = dateObj.toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+
+  const totalDiscount = group.reduce((s, x) => s + Number(x.discount || 0), 0)
+  const totalPrice = group.reduce((s, x) => s + Number(x.totalPrice || 0), 0)
+  const subtotal = totalPrice + totalDiscount
+
+  const chunks = []
+  const pushBytes = (...arr) => chunks.push(new Uint8Array(arr))
+  const pushText = (str) => chunks.push(encodeAscii(str + '\n'))
+
+  // Init
+  pushBytes(ESC, 0x40)
+
+  // Header (Center + Double Size)
+  pushBytes(ESC, 0x61, 0x01) // center
+  pushBytes(GS, 0x21, 0x11)  // double width & height
+  pushBytes(ESC, 0x45, 0x01) // bold on
+  pushText('ALEPASTA')
+  pushBytes(GS, 0x21, 0x00)  // normal size
+  pushBytes(ESC, 0x45, 0x00) // bold off
+  pushText('Pasta, Rice & Snacks')
+  pushText('-'.repeat(LINE_WIDTH))
+
+  // Meta (Left)
+  pushBytes(ESC, 0x61, 0x00) // left
+  pushText(padLine('Tanggal', `${dateStr} ${timeStr}`))
+  pushText(padLine('Order', `${first.orderType || 'Takeaway'} (${first.paymentMethod || 'Cash'})`))
+
+  const uniqueNotes = [...new Set(group.map((g) => g.notes).filter(Boolean))]
+  if (uniqueNotes.length > 0) {
+    for (const line of wrapText(`Ket: ${uniqueNotes.join('; ')}`)) {
+      pushText(line)
+    }
+  }
+  pushText('-'.repeat(LINE_WIDTH))
+
+  // Items
+  for (const item of group) {
+    const qty = Number(item.quantity || 1)
+    const unit = Number(item.unitPrice || (Number(item.totalPrice || 0) / qty))
+    const lineTotal = Number(item.totalPrice || 0) + Number(item.discount || 0)
+    for (const nameLine of wrapText(item.productName || 'Item')) {
+      pushText(nameLine)
+    }
+    pushText(padLine(`  ${qty} x ${formatRp(unit)}`, formatRp(lineTotal)))
+  }
+
+  pushText('-'.repeat(LINE_WIDTH))
+
+  if (totalDiscount > 0) {
+    pushText(padLine('Subtotal', formatRp(subtotal)))
+    pushText(padLine('Diskon', `-${formatRp(totalDiscount)}`))
+  }
+
+  pushBytes(ESC, 0x45, 0x01) // bold on
+  pushText(padLine('TOTAL', formatRp(totalPrice)))
+  pushBytes(ESC, 0x45, 0x00) // bold off
+
+  pushText('-'.repeat(LINE_WIDTH))
+  pushBytes(ESC, 0x61, 0x01) // center
+  pushText('Terima kasih!')
+  pushText('IG: @alepasta.co')
+  pushText('\n\n\n')
+
+  // Merge chunks
+  const totalLen = chunks.reduce((s, c) => s + c.length, 0)
+  const buffer = new Uint8Array(totalLen)
+  let offset = 0
+  for (const c of chunks) {
+    buffer.set(c, offset)
+    offset += c.length
+  }
+  return buffer
+}
+
+export async function printReceiptBluetooth(group) {
+  if (!cachedDevice?.gatt?.connected || !cachedCharacteristic) {
+    await connectBluetoothPrinter()
+  }
+
+  const data = buildEscPosReceipt(group)
+  const chunkSize = 20 // safe MTU for all BLE thermal printers
+  for (let i = 0; i < data.length; i += chunkSize) {
+    const slice = data.slice(i, i + chunkSize)
+    if (cachedCharacteristic.properties.writeWithoutResponse) {
+      await cachedCharacteristic.writeValueWithoutResponse(slice)
+    } else {
+      await cachedCharacteristic.writeValue(slice)
+    }
+    await new Promise((r) => setTimeout(r, 15))
+  }
+}

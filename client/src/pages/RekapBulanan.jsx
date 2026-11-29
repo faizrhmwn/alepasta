@@ -85,14 +85,12 @@ export default function RekapBulanan() {
           type="month"
           className="form-input"
           value={selectedMonth}
-          max={currentMonth}
           onChange={(e) => setSelectedMonth(e.target.value)}
           style={{ width: 'auto' }}
         />
         <button
           className="btn btn-ghost rekap-nav-btn"
           onClick={() => changeMonth(1)}
-          disabled={isCurrentMonth}
         >
           ▶
         </button>

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { getProducts, getDailyRecap, postSale, deleteSale } from '../utils/api'
+import ReceiptModal from '../components/ReceiptModal'
 import {
   formatRupiah,
   formatDate,
@@ -33,6 +34,7 @@ export default function InputPenjualan() {
   // Cart & Discount
   const [cart, setCart] = useState([])
   const [transactionDiscount, setTransactionDiscount] = useState(0)
+  const [receiptGroup, setReceiptGroup] = useState(null)
 
   // Separate main products and toppings
   const mainProducts = products.filter(p => p.category !== 'topping' && p.category !== 'Archived')
@@ -519,7 +521,16 @@ export default function InputPenjualan() {
                               <td style={{ fontWeight: 'bold', color: 'var(--red)', borderBottom: '1px solid rgba(255,255,255,0.05)', padding: '8px 12px' }}>
                                 {formatRupiah(totalGroupPrice)}
                               </td>
-                              <td style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}></td>
+                              <td style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', padding: '8px 12px', textAlign: 'right' }}>
+                                <button
+                                  type="button"
+                                  className="btn btn-ghost btn-sm"
+                                  onClick={() => setReceiptGroup(group)}
+                                  title="Cetak Struk"
+                                >
+                                  🖨️
+                                </button>
+                              </td>
                             </tr>
                             {group.map((sale) => (
                               <tr key={sale.id}>
@@ -582,6 +593,10 @@ export default function InputPenjualan() {
           </div>
         </div>
       </div>
+
+      {receiptGroup && (
+        <ReceiptModal group={receiptGroup} onClose={() => setReceiptGroup(null)} />
+      )}
     </div>
   )
 }

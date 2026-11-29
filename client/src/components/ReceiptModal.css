@@ -1,0 +1,151 @@
+/* Hallmark · Kiln · ReceiptModal · v2.0.0 */
+
+.receipt-modal-card {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+  width: 92%;
+  max-width: 400px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.receipt-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.receipt-modal-header h3 {
+  margin: 0;
+  font-size: var(--text-lead);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  color: var(--color-ink);
+}
+
+.receipt-bluetooth-bar {
+  background: var(--color-paper-3);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-well);
+  padding: 0.625rem 0.875rem;
+}
+
+.receipt-bt-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  flex-wrap: wrap;
+}
+
+.receipt-bt-status.connected {
+  color: var(--color-success);
+}
+
+.receipt-paper {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  border: var(--rule-hair) dashed var(--color-rule-strong);
+  border-radius: var(--radius-well);
+  padding: 1.25rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.45;
+  max-width: 300px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.receipt-brand {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.receipt-tagline {
+  text-align: center;
+  font-size: 11px;
+  color: var(--color-muted);
+  margin-bottom: 0.5rem;
+}
+
+.receipt-divider {
+  border-top: 1px dashed var(--color-rule-strong);
+  margin: 0.625rem 0;
+}
+
+.receipt-meta-row,
+.receipt-item-row,
+.receipt-total-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.receipt-notes {
+  margin-top: 0.25rem;
+  font-size: 12px;
+  color: var(--color-ink-2);
+  overflow-wrap: break-word;
+}
+
+.receipt-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.receipt-item-name {
+  font-weight: 600;
+}
+
+.receipt-total-row {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.receipt-footer {
+  text-align: center;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.receipt-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #printable-receipt,
+  #printable-receipt * {
+    visibility: visible;
+  }
+
+  #printable-receipt {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 58mm;
+    max-width: 58mm;
+    margin: 0;
+    padding: 4mm 2mm;
+    border: none;
+    background: var(--color-print-paper);
+    color: var(--color-print-ink);
+    font-size: 11px;
+  }
+}

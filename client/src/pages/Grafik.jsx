@@ -108,7 +108,6 @@ export default function Grafik() {
             type="date"
             className="form-input"
             value={dateTo}
-            max={today}
             onChange={(e) => setDateTo(e.target.value)}
             style={{ width: 'auto' }}
           />
