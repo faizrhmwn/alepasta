@@ -23,7 +23,6 @@ const navSections = [
     items: [
       { path: '/bagi-hasil', icon: '💰', label: 'Bagi Hasil' },
       { path: '/kelola-menu', icon: '🍔', label: 'Kelola Menu' },
-      { path: '/ongkir', icon: '📍', label: 'Hitung Ongkir' },
     ],
   },
 ]
