@@ -19,17 +19,18 @@ export default function ReceiptModal({ group, onClose }) {
 
   const first = group[0]
   const dateObj = first.createdAt ? new Date(first.createdAt) : new Date()
-  const dateStr = first.saleDate
-    ? first.saleDate.split('-').reverse().join('/')
-    : dateObj.toLocaleDateString('id-ID')
+  const dateStr = first.saleDate || dateObj.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' })
   const timeStr = dateObj.toLocaleTimeString('id-ID', {
     hour: '2-digit',
     minute: '2-digit',
-  })
+    second: '2-digit',
+  }).replace(/\./g, ':')
 
+  const totalQty = group.reduce((s, x) => s + Number(x.quantity || 1), 0)
   const totalDiscount = group.reduce((s, x) => s + Number(x.discount || 0), 0)
   const totalPrice = group.reduce((s, x) => s + Number(x.totalPrice || 0), 0)
   const subtotal = totalPrice + totalDiscount
+  const receiptNo = first.transactionId ? first.transactionId.slice(-8) : `#${first.id || '-'}`
   const uniqueNotes = [...new Set(group.map((g) => g.notes).filter(Boolean))]
 
   async function handleConnect() {
@@ -109,16 +110,21 @@ export default function ReceiptModal({ group, onClose }) {
 
         <div className="receipt-paper" id="printable-receipt">
           <div className="receipt-brand">ALEPASTA</div>
-          <div className="receipt-tagline">Pasta, Rice &amp; Snacks</div>
+          <div className="receipt-tagline">Forget Your Diet, Come and Try It!</div>
+          <div className="receipt-contact">IG: @alepasta.co · 0813-9010-8787</div>
           <div className="receipt-divider" />
 
           <div className="receipt-meta-row">
-            <span>Tanggal</span>
-            <span>{dateStr} {timeStr}</span>
+            <span>{dateStr}</span>
+            <span>{first.orderType || 'Takeaway'}</span>
           </div>
           <div className="receipt-meta-row">
-            <span>Order</span>
-            <span>{first.orderType || 'Takeaway'} ({first.paymentMethod || 'Cash'})</span>
+            <span>{timeStr}</span>
+            <span>{first.paymentMethod || 'Cash'}</span>
+          </div>
+          <div className="receipt-meta-row">
+            <span>No.{receiptNo}</span>
+            <span />
           </div>
           {uniqueNotes.length > 0 && (
             <div className="receipt-notes">Ket: {uniqueNotes.join('; ')}</div>
@@ -133,9 +139,9 @@ export default function ReceiptModal({ group, onClose }) {
               const lineSubtotal = Number(item.totalPrice || 0) + Number(item.discount || 0)
               return (
                 <div key={idx} className="receipt-item">
-                  <div className="receipt-item-name">{item.productName}</div>
+                  <div className="receipt-item-name">{idx + 1}. {item.productName}</div>
                   <div className="receipt-item-row">
-                    <span>{qty} x {formatRupiah(unit)}</span>
+                    <span>&nbsp;&nbsp;{qty} x {unit.toLocaleString('id-ID')}</span>
                     <span>{formatRupiah(lineSubtotal)}</span>
                   </div>
                 </div>
@@ -145,28 +151,30 @@ export default function ReceiptModal({ group, onClose }) {
 
           <div className="receipt-divider" />
 
+          <div className="receipt-meta-row">
+            <span>Total QTY : {totalQty}</span>
+            <span />
+          </div>
+          <div className="receipt-meta-row">
+            <span>Sub Total</span>
+            <span>{formatRupiah(subtotal)}</span>
+          </div>
           {totalDiscount > 0 && (
-            <>
-              <div className="receipt-meta-row">
-                <span>Subtotal</span>
-                <span>{formatRupiah(subtotal)}</span>
-              </div>
-              <div className="receipt-meta-row">
-                <span>Diskon</span>
-                <span>-{formatRupiah(totalDiscount)}</span>
-              </div>
-            </>
+            <div className="receipt-meta-row">
+              <span>Diskon</span>
+              <span>-{formatRupiah(totalDiscount)}</span>
+            </div>
           )}
 
           <div className="receipt-total-row">
-            <span>TOTAL</span>
+            <span>Total</span>
             <span>{formatRupiah(totalPrice)}</span>
           </div>
 
           <div className="receipt-divider" />
           <div className="receipt-footer">
-            <div>Terima kasih!</div>
-            <div>IG: @alepasta.co</div>
+            <div>Terimakasih Telah Memesan</div>
+            <div>Forget Your Diet, Come and Try It!</div>
           </div>
         </div>
 

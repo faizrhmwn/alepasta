@@ -86,7 +86,11 @@ const LINE_WIDTH = 32 // 58mm paper standard width
 
 function formatRp(amount) {
   const num = Number(amount || 0)
-  return 'Rp' + num.toLocaleString('id-ID')
+  return 'Rp ' + num.toLocaleString('id-ID')
+}
+
+function formatNum(amount) {
+  return Number(amount || 0).toLocaleString('id-ID')
 }
 
 function padLine(left, right, width = LINE_WIDTH) {
@@ -130,17 +134,18 @@ function encodeAscii(str) {
 export function buildEscPosReceipt(group) {
   const first = group[0] || {}
   const dateObj = first.createdAt ? new Date(first.createdAt) : new Date()
-  const dateStr = first.saleDate
-    ? first.saleDate.split('-').reverse().join('/')
-    : dateObj.toLocaleDateString('id-ID')
+  const dateStr = first.saleDate || dateObj.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' })
   const timeStr = dateObj.toLocaleTimeString('id-ID', {
     hour: '2-digit',
     minute: '2-digit',
-  })
+    second: '2-digit',
+  }).replace(/\./g, ':')
 
+  const totalQty = group.reduce((s, x) => s + Number(x.quantity || 1), 0)
   const totalDiscount = group.reduce((s, x) => s + Number(x.discount || 0), 0)
   const totalPrice = group.reduce((s, x) => s + Number(x.totalPrice || 0), 0)
   const subtotal = totalPrice + totalDiscount
+  const receiptNo = first.transactionId ? first.transactionId.slice(-8) : `#${first.id || '-'}`
 
   const chunks = []
   const pushBytes = (...arr) => chunks.push(new Uint8Array(arr))
@@ -156,13 +161,17 @@ export function buildEscPosReceipt(group) {
   pushText('ALEPASTA')
   pushBytes(GS, 0x21, 0x00)  // normal size
   pushBytes(ESC, 0x45, 0x00) // bold off
-  pushText('Pasta, Rice & Snacks')
+  pushText('Forget Your Diet,')
+  pushText('Come and Try It!')
+  pushText('IG: @alepasta.co')
+  pushText('WA: 0813-9010-8787')
   pushText('-'.repeat(LINE_WIDTH))
 
-  // Meta (Left)
+  // Meta (Left-Right 2 columns)
   pushBytes(ESC, 0x61, 0x00) // left
-  pushText(padLine('Tanggal', `${dateStr} ${timeStr}`))
-  pushText(padLine('Order', `${first.orderType || 'Takeaway'} (${first.paymentMethod || 'Cash'})`))
+  pushText(padLine(dateStr, first.orderType || 'Takeaway'))
+  pushText(padLine(timeStr, first.paymentMethod || 'Cash'))
+  pushText(`No.${receiptNo}`)
 
   const uniqueNotes = [...new Set(group.map((g) => g.notes).filter(Boolean))]
   if (uniqueNotes.length > 0) {
@@ -172,32 +181,36 @@ export function buildEscPosReceipt(group) {
   }
   pushText('-'.repeat(LINE_WIDTH))
 
-  // Items
-  for (const item of group) {
+  // Items numbered
+  group.forEach((item, idx) => {
     const qty = Number(item.quantity || 1)
     const unit = Number(item.unitPrice || (Number(item.totalPrice || 0) / qty))
     const lineTotal = Number(item.totalPrice || 0) + Number(item.discount || 0)
-    for (const nameLine of wrapText(item.productName || 'Item')) {
+    pushBytes(ESC, 0x45, 0x01) // bold on
+    for (const nameLine of wrapText(`${idx + 1}. ${item.productName || 'Item'}`)) {
       pushText(nameLine)
     }
-    pushText(padLine(`  ${qty} x ${formatRp(unit)}`, formatRp(lineTotal)))
-  }
+    pushBytes(ESC, 0x45, 0x00) // bold off
+    pushText(padLine(`  ${qty} x ${formatNum(unit)}`, formatRp(lineTotal)))
+  })
 
   pushText('-'.repeat(LINE_WIDTH))
 
+  pushText(`Total QTY : ${totalQty}`)
+  pushText(padLine('Sub Total', formatRp(subtotal)))
   if (totalDiscount > 0) {
-    pushText(padLine('Subtotal', formatRp(subtotal)))
     pushText(padLine('Diskon', `-${formatRp(totalDiscount)}`))
   }
 
   pushBytes(ESC, 0x45, 0x01) // bold on
-  pushText(padLine('TOTAL', formatRp(totalPrice)))
+  pushText(padLine('Total', formatRp(totalPrice)))
   pushBytes(ESC, 0x45, 0x00) // bold off
 
   pushText('-'.repeat(LINE_WIDTH))
   pushBytes(ESC, 0x61, 0x01) // center
-  pushText('Terima kasih!')
-  pushText('IG: @alepasta.co')
+  pushText('Terimakasih Telah Memesan')
+  pushText('Forget Your Diet,')
+  pushText('Come and Try It!')
   pushText('\n\n\n')
 
   // Merge chunks
