@@ -34,12 +34,15 @@ export default function ReceiptModal({ group, receiptIndex = 1, onClose }) {
   const subtotal = totalPrice + totalDiscount
   // Format: DDMMYY-01 (tanggal + urutan trx di hari itu)
   const receiptNo = (() => {
-    const d = new Date(dateStr)
-    const dd = String(d.getDate()).padStart(2, '0')
-    const mm = String(d.getMonth() + 1).padStart(2, '0')
-    const yy = String(d.getFullYear()).slice(-2)
-    const seq = String(receiptIndex).padStart(2, '0')
-    return `${dd}${mm}${yy}-${seq}`
+    const parts = (dateStr || '').split('-')
+    if (parts.length === 3) {
+      const yy = parts[0].slice(-2)
+      const mm = parts[1]
+      const dd = parts[2]
+      const seq = String(receiptIndex).padStart(2, '0')
+      return `${dd}${mm}${yy}-${seq}`
+    }
+    return `${receiptIndex}`
   })()
   const uniqueNotes = [...new Set(group.map((g) => g.notes).filter(Boolean))]
 
