@@ -6,6 +6,7 @@ import {
   connectBluetoothPrinter,
   disconnectBluetoothPrinter,
   printReceiptBluetooth,
+  printReceiptBrowser,
 } from '../utils/printer'
 import { showToast } from '../utils/toast'
 import './ReceiptModal.css'
@@ -70,7 +71,7 @@ export default function ReceiptModal({ group, onClose }) {
   }
 
   function handleBrowserPrint() {
-    window.print()
+    printReceiptBrowser(group)
   }
 
   return (

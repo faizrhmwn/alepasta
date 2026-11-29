@@ -302,3 +302,128 @@ export async function printReceiptBluetooth(group) {
     await new Promise((r) => setTimeout(r, 15))
   }
 }
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+export function printReceiptBrowser(group) {
+  const first = group[0] || {}
+  const dateObj = first.createdAt ? new Date(first.createdAt) : new Date()
+  const dateStr = first.saleDate || dateObj.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' })
+  const timeStr = dateObj.toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).replace(/\./g, ':')
+
+  const totalQty = group.reduce((s, x) => s + Number(x.quantity || 1), 0)
+  const totalDiscount = group.reduce((s, x) => s + Number(x.discount || 0), 0)
+  const totalPrice = group.reduce((s, x) => s + Number(x.totalPrice || 0), 0)
+  const subtotal = totalPrice + totalDiscount
+  const receiptNo = first.transactionId ? first.transactionId.slice(-8) : `#${first.id || '-'}`
+  const uniqueNotes = [...new Set(group.map((g) => g.notes).filter(Boolean))]
+
+  const itemsHtml = group
+    .map((item, idx) => {
+      const qty = Number(item.quantity || 1)
+      const unit = Number(item.unitPrice || Number(item.totalPrice || 0) / qty)
+      const lineTotal = Number(item.totalPrice || 0) + Number(item.discount || 0)
+      return `
+        <div class="item">
+          <div class="item-name">${idx + 1}. ${escapeHtml(item.productName || 'Item')}</div>
+          <div class="row">
+            <span>&nbsp;&nbsp;${qty} x ${formatNum(unit)}</span>
+            <span>${formatRp(lineTotal)}</span>
+          </div>
+        </div>
+      `
+    })
+    .join('')
+
+  const html = `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Struk Alepasta</title>
+<style>
+  @page { size: 58mm auto; margin: 2mm; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #000000;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 11px;
+    line-height: 1.4;
+    width: 54mm;
+  }
+  .wrap { width: 54mm; padding: 2mm 0; }
+  .center { text-align: center; }
+  .logo { display: block; margin: 0 auto 4px; max-width: 26mm; height: auto; filter: grayscale(100%) contrast(180%); }
+  .brand { font-size: 16px; font-weight: 700; letter-spacing: 1px; }
+  .tagline { font-size: 10px; font-weight: 700; margin-top: 2px; }
+  .contact { font-size: 9px; margin-top: 2px; }
+  .div { border-top: 1px dashed #000000; margin: 6px 0; }
+  .row { display: flex; justify-content: space-between; gap: 4px; }
+  .item { margin-bottom: 4px; }
+  .item-name { font-weight: 700; }
+  .total { font-weight: 700; font-size: 13px; margin-top: 2px; }
+  .notes { margin-top: 3px; word-break: break-word; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="center">
+      <img src="${window.location.origin}/logo-alepasta.png" class="logo" alt="Alepasta" />
+      <div class="brand">ALEPASTA</div>
+      <div class="tagline">Forget Your Diet, Come and Try It!</div>
+      <div class="contact">IG: @alepasta.co · 0813-9010-8787</div>
+    </div>
+    <div class="div"></div>
+    <div class="row"><span>${escapeHtml(dateStr)}</span><span>${escapeHtml(first.orderType || 'Takeaway')}</span></div>
+    <div class="row"><span>${escapeHtml(timeStr)}</span><span>${escapeHtml(first.paymentMethod || 'Cash')}</span></div>
+    <div>No.${escapeHtml(receiptNo)}</div>
+    ${uniqueNotes.length > 0 ? `<div class="notes">Ket: ${escapeHtml(uniqueNotes.join('; '))}</div>` : ''}
+    <div class="div"></div>
+    ${itemsHtml}
+    <div class="div"></div>
+    <div>Total QTY : ${totalQty}</div>
+    <div class="row"><span>Sub Total</span><span>${formatRp(subtotal)}</span></div>
+    ${totalDiscount > 0 ? `<div class="row"><span>Diskon</span><span>-${formatRp(totalDiscount)}</span></div>` : ''}
+    <div class="row total"><span>Total</span><span>${formatRp(totalPrice)}</span></div>
+    <div class="div"></div>
+    <div class="center">
+      <div>Terimakasih Telah Memesan</div>
+      <div class="tagline">Forget Your Diet, Come and Try It!</div>
+    </div>
+  </div>
+</body>
+</html>`
+
+  const iframe = document.createElement('iframe')
+  iframe.style.position = 'fixed'
+  iframe.style.right = '0'
+  iframe.style.bottom = '0'
+  iframe.style.width = '0'
+  iframe.style.height = '0'
+  iframe.style.border = '0'
+  document.body.appendChild(iframe)
+
+  const doc = iframe.contentWindow.document
+  doc.open()
+  doc.write(html)
+  doc.close()
+
+  iframe.onload = () => {
+    setTimeout(() => {
+      iframe.contentWindow.focus()
+      iframe.contentWindow.print()
+      setTimeout(() => document.body.removeChild(iframe), 1000)
+    }, 150)
+  }
+}
