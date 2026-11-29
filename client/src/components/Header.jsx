@@ -1,10 +1,8 @@
 import { useState, useEffect } from 'react'
-import { useLocation } from 'react-router-dom'
 import { formatDate, getToday } from '../utils/format'
 import './Header.css'
 
 export default function Header({ title, onMenuToggle }) {
-  const location = useLocation()
   const today = getToday()
 
   const [theme, setTheme] = useState(
@@ -23,17 +21,16 @@ export default function Header({ title, onMenuToggle }) {
   return (
     <header className="header">
       <div className="header-left">
-        <button className="header-menu-btn" onClick={onMenuToggle}>
+        <button className="header-menu-btn" onClick={onMenuToggle} title="Menu">
           ☰
         </button>
         <h1 className="header-title">{title}</h1>
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-        <button 
-          onClick={toggleTheme} 
-          className="btn btn-ghost" 
-          style={{ padding: '0.4rem 0.6rem', fontSize: '1.2rem', borderRadius: '50%' }}
-          title="Toggle Dark Mode"
+      <div className="header-right">
+        <button
+          onClick={toggleTheme}
+          className="header-theme-btn"
+          title={theme === 'light' ? 'Dark Mode' : 'Light Mode'}
         >
           {theme === 'light' ? '🌙' : '☀️'}
         </button>

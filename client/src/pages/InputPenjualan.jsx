@@ -503,13 +503,13 @@ export default function InputPenjualan() {
                         const totalGroupDiscount = group.reduce((sum, s) => sum + (s.discount || 0), 0)
                         return (
                           <div key={groupIdx} style={{ display: 'contents' }}>
-                            <tr style={{ backgroundColor: 'rgba(255,255,255,0.03)' }}>
-                              <td colSpan="3" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', padding: '8px 12px' }}>
+                            <tr style={{ backgroundColor: 'var(--color-paper-3)' }}>
+                              <td colSpan="3" style={{ borderBottom: '1px solid var(--color-rule)', padding: '8px 12px' }}>
                                 <span className="order-type-badge">{firstSale.orderType || 'Dine-in'}</span>
                                 <span className="order-type-badge" style={{ marginLeft: '4px', background: firstSale.paymentMethod === 'QRIS' ? '#8E44AD' : '#27AE60' }}>
                                   {firstSale.paymentMethod || 'Cash'}
                                 </span>
-                                <span style={{ marginLeft: '8px', fontSize: '0.75rem', color: '#9CA3AF' }}>
+                                <span style={{ marginLeft: '8px', fontSize: '0.75rem', color: 'var(--color-muted)' }}>
                                   {new Date(firstSale.createdAt).toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'})}
                                 </span>
                                 {totalGroupDiscount > 0 && (
@@ -518,10 +518,10 @@ export default function InputPenjualan() {
                                   </span>
                                 )}
                               </td>
-                              <td style={{ fontWeight: 'bold', color: 'var(--red)', borderBottom: '1px solid rgba(255,255,255,0.05)', padding: '8px 12px' }}>
+                              <td style={{ fontWeight: 'bold', color: 'var(--red)', borderBottom: '1px solid var(--color-rule)', padding: '8px 12px' }}>
                                 {formatRupiah(totalGroupPrice)}
                               </td>
-                              <td style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', padding: '8px 12px', textAlign: 'right' }}>
+                              <td style={{ borderBottom: '1px solid var(--color-rule)', padding: '8px 12px', textAlign: 'right' }}>
                                 <button
                                   type="button"
                                   className="btn btn-ghost btn-sm"

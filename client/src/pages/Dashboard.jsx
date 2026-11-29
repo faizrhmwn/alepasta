@@ -57,13 +57,13 @@ function RecentSaleGroup({ group }) {
           alignItems: 'center', 
           padding: '12px 16px',
           cursor: 'pointer',
-          background: expanded ? 'rgba(255,255,255,0.05)' : 'transparent',
+          background: expanded ? 'var(--color-paper-3)' : 'transparent',
           transition: 'background 0.2s'
         }}
-        onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
-        onMouseLeave={(e) => e.currentTarget.style.background = expanded ? 'rgba(255,255,255,0.05)' : 'transparent'}
+        onMouseEnter={(e) => e.currentTarget.style.background = 'var(--color-paper-3)'}
+        onMouseLeave={(e) => e.currentTarget.style.background = expanded ? 'var(--color-paper-3)' : 'transparent'}
       >
-         <div style={{ fontSize: '0.8rem', color: '#9CA3AF', display: 'flex', alignItems: 'center', gap: '8px' }}>
+         <div style={{ fontSize: '0.8rem', color: 'var(--color-muted)', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.2s', display: 'inline-block', fontSize: '0.7rem' }}>▶</span>
             <span className="order-type-badge">{firstSale.orderType || 'Dine-in'}</span>
             <span className="order-type-badge" style={{ background: firstSale.paymentMethod === 'QRIS' ? '#8E44AD' : '#27AE60' }}>
@@ -79,7 +79,7 @@ function RecentSaleGroup({ group }) {
       </div>
       
       {expanded && (
-        <div style={{ padding: '12px 16px', borderTop: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div style={{ padding: '12px 16px', borderTop: '1px solid var(--color-rule)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
           {group.map((sale, idx) => (
             <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.9rem' }}>
               <div className="recent-sale-info">
