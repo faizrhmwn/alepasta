@@ -187,7 +187,7 @@ async function loadLogoEscPosBytes(src = '/logo-alepasta.png', targetWidth = 192
   }
 }
 
-export function buildEscPosReceipt(group, logoBytes = null) {
+export function buildEscPosReceipt(group, logoBytes = null, customReceiptNo = null) {
   const first = group[0] || {}
   const dateObj = first.createdAt ? new Date(first.createdAt) : new Date()
   const dateStr = first.saleDate || dateObj.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' })
@@ -201,7 +201,7 @@ export function buildEscPosReceipt(group, logoBytes = null) {
   const totalDiscount = group.reduce((s, x) => s + Number(x.discount || 0), 0)
   const totalPrice = group.reduce((s, x) => s + Number(x.totalPrice || 0), 0)
   const subtotal = totalPrice + totalDiscount
-  const receiptNo = first.transactionId ? first.transactionId.slice(-8) : `#${first.id || '-'}`
+  const receiptNo = customReceiptNo || (first.id ? `${first.id}` : '-')
 
   const chunks = []
   const pushBytes = (...arr) => chunks.push(new Uint8Array(arr))
@@ -284,13 +284,13 @@ export function buildEscPosReceipt(group, logoBytes = null) {
   return buffer
 }
 
-export async function printReceiptBluetooth(group) {
+export async function printReceiptBluetooth(group, customReceiptNo = null) {
   if (!cachedDevice?.gatt?.connected || !cachedCharacteristic) {
     await connectBluetoothPrinter()
   }
 
   const logoBytes = await loadLogoEscPosBytes('/logo-alepasta.png', 192)
-  const data = buildEscPosReceipt(group, logoBytes)
+  const data = buildEscPosReceipt(group, logoBytes, customReceiptNo)
   const chunkSize = 20 // safe MTU for all BLE thermal printers
   for (let i = 0; i < data.length; i += chunkSize) {
     const slice = data.slice(i, i + chunkSize)
@@ -311,7 +311,7 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;')
 }
 
-export function printReceiptBrowser(group) {
+export function printReceiptBrowser(group, customReceiptNo = null) {
   const first = group[0] || {}
   const dateObj = first.createdAt ? new Date(first.createdAt) : new Date()
   const dateStr = first.saleDate || dateObj.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' })
@@ -325,7 +325,7 @@ export function printReceiptBrowser(group) {
   const totalDiscount = group.reduce((s, x) => s + Number(x.discount || 0), 0)
   const totalPrice = group.reduce((s, x) => s + Number(x.totalPrice || 0), 0)
   const subtotal = totalPrice + totalDiscount
-  const receiptNo = first.transactionId ? first.transactionId.slice(-8) : `#${first.id || '-'}`
+  const receiptNo = customReceiptNo || (first.id ? `${first.id}` : '-')
   const uniqueNotes = [...new Set(group.map((g) => g.notes).filter(Boolean))]
 
   const itemsHtml = group
@@ -349,30 +349,37 @@ export function printReceiptBrowser(group) {
 <html>
 <head>
 <meta charset="utf-8" />
-<title>Struk Alepasta</title>
+<title>Struk Alepasta - ${escapeHtml(receiptNo)}</title>
 <style>
-  @page { margin: 8mm; }
+  @page { margin: 12mm; }
   html, body {
     margin: 0;
     padding: 0;
     background: #ffffff;
-    color: #000000;
+    color: #111111;
     font-family: "Courier New", Courier, monospace;
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.5;
-    width: 100%;
   }
-  .wrap { width: 100%; padding: 4px 0; box-sizing: border-box; }
+  .wrap {
+    width: 100%;
+    max-width: 360px;
+    margin: 16px auto;
+    padding: 20px 18px;
+    border: 1px dashed #999999;
+    border-radius: 8px;
+    box-sizing: border-box;
+  }
   .center { text-align: center; }
-  .logo { display: block; margin: 0 auto 6px; max-width: 110px; height: auto; filter: grayscale(100%) contrast(180%); }
-  .brand { font-size: 22px; font-weight: 700; letter-spacing: 1px; }
-  .tagline { font-size: 13px; font-weight: 700; margin-top: 2px; }
-  .contact { font-size: 12px; margin-top: 2px; }
-  .div { border-top: 1px dashed #000000; margin: 10px 0; }
+  .logo { display: block; margin: 0 auto 6px; max-width: 96px; height: auto; filter: grayscale(100%) contrast(180%); }
+  .brand { font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+  .tagline { font-size: 12px; font-weight: 700; margin-top: 2px; }
+  .contact { font-size: 11px; color: #444444; margin-top: 2px; }
+  .div { border-top: 1px dashed #666666; margin: 10px 0; }
   .row { display: flex; justify-content: space-between; gap: 8px; }
-  .item { margin-bottom: 8px; }
+  .item { margin-bottom: 7px; }
   .item-name { font-weight: 700; }
-  .total { font-weight: 700; font-size: 18px; margin-top: 4px; }
+  .total { font-weight: 700; font-size: 16px; margin-top: 4px; }
   .notes { margin-top: 4px; word-break: break-word; }
 </style>
 </head>

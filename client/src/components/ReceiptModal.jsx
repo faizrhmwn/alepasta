@@ -70,7 +70,7 @@ export default function ReceiptModal({ group, receiptIndex = 1, onClose }) {
   async function handleBluetoothPrint() {
     setPrinting(true)
     try {
-      await printReceiptBluetooth(group)
+      await printReceiptBluetooth(group, receiptNo)
       setPrinterName(getConnectedPrinterName())
       showToast('Struk berhasil dicetak via Bluetooth', 'success')
     } catch (err) {
@@ -83,7 +83,7 @@ export default function ReceiptModal({ group, receiptIndex = 1, onClose }) {
   }
 
   function handleBrowserPrint() {
-    printReceiptBrowser(group)
+    printReceiptBrowser(group, receiptNo)
   }
 
   return createPortal(
