@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { formatRupiah } from '../utils/format'
 import {
   isBluetoothSupported,
@@ -74,7 +75,7 @@ export default function ReceiptModal({ group, onClose }) {
     printReceiptBrowser(group)
   }
 
-  return (
+  return createPortal(
     <div className="receipt-modal-overlay" onClick={onClose}>
       <div className="receipt-modal-card animate-in" onClick={(e) => e.stopPropagation()}>
         <div className="receipt-modal-header">
@@ -200,6 +201,7 @@ export default function ReceiptModal({ group, onClose }) {
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
