@@ -266,7 +266,7 @@ export default function RekapHarian() {
           {records.length > 0 && (
             <div className="glass-card records-section">
               <h3 className="records-title">📝 Detail Transaksi</h3>
-              {groupSalesByTransaction(records).map((group, groupIdx) => {
+              {groupSalesByTransaction(records).map((group, groupIdx, allGroups) => {
                 const firstSale = group[0]
                 const dateObj = new Date(firstSale.createdAt)
                 const time = dateObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
@@ -289,7 +289,7 @@ export default function RekapHarian() {
                          <button
                            type="button"
                            className="btn btn-ghost btn-sm"
-                           onClick={() => { setReceiptGroup(group); setReceiptIndex(groupIdx + 1) }}
+                           onClick={() => { setReceiptGroup(group); setReceiptIndex(allGroups.length - groupIdx) }}
                            title="Cetak Struk"
                          >
                            🖨️ Struk
