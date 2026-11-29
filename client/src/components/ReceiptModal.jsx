@@ -75,7 +75,7 @@ export default function ReceiptModal({ group, onClose }) {
   }
 
   return (
-    <div className="modal-overlay receipt-modal-overlay" onClick={onClose}>
+    <div className="receipt-modal-overlay" onClick={onClose}>
       <div className="receipt-modal-card animate-in" onClick={(e) => e.stopPropagation()}>
         <div className="receipt-modal-header">
           <h3>Cetak Struk</h3>
