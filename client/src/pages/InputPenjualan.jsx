@@ -28,6 +28,7 @@ export default function InputPenjualan() {
   const [paymentMethod, setPaymentMethod] = useState('Cash')
   const [quantity, setQuantity] = useState(1)
   const [notes, setNotes] = useState('')
+  const [customerName, setCustomerName] = useState('')
   const [spicyLevel, setSpicyLevel] = useState('Tidak Pedas')
   const [popIceFlavor, setPopIceFlavor] = useState('Cokelat')
 
@@ -158,15 +159,17 @@ export default function InputPenjualan() {
       const transactionId = `TRX-${Date.now()}`;
       const totalDiscountNominal = Math.floor(cartTotal * (transactionDiscount / 100));
       let discountApplied = false;
+      const cleanName = customerName.trim();
       for (const item of cart) {
         const itemDiscount = !discountApplied ? totalDiscountNominal : 0;
+        const combinedNotes = [cleanName, item.notes].filter(Boolean).join(' - ');
         await postSale({
           productId: item.productId,
           quantity: item.quantity,
           saleDate: item.saleDate,
           orderType: item.orderType,
           paymentMethod: item.paymentMethod,
-          notes: item.notes || undefined,
+          notes: combinedNotes || undefined,
           toppingPrice: item.toppingPrice || 0,
           discount: itemDiscount,
           transactionId
@@ -175,6 +178,7 @@ export default function InputPenjualan() {
       }
       showToast(`${cart.length} penjualan berhasil disimpan! 🎉`, 'success')
       setCart([])
+      setCustomerName('')
       setTransactionDiscount(0)
       fetchTodaySales()
     } catch (err) {
@@ -251,6 +255,17 @@ export default function InputPenjualan() {
                 <option value="Cash">💵 Cash / Tunai</option>
                 <option value="QRIS">📱 QRIS / Transfer</option>
               </select>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Nama Pembeli (opsional)</label>
+              <input
+                type="text"
+                className="form-input"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                placeholder="Contoh: Nana / BIS 1 - Nana"
+              />
             </div>
 
             <div className="form-group">
