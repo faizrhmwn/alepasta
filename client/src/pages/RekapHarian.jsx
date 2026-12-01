@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
 import StatCard from '../components/StatCard'
 import ReceiptModal from '../components/ReceiptModal'
-import { getDailyRecap, deleteSale, updateSale } from '../utils/api'
+import { getDailyRecap, deleteSale, updateSale, getProducts, postSale } from '../utils/api'
 import {
   formatRupiah,
   formatDate,
@@ -25,12 +25,19 @@ export default function RekapHarian() {
 
   const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' })
 
-  // Edit State
+  // Edit & Add Item State
+  const [products, setProducts] = useState([])
   const [editingSale, setEditingSale] = useState(null)
-  const [editForm, setEditForm] = useState({ quantity: 1, orderType: 'Takeaway', paymentMethod: 'Cash', customerName: '', notes: '' })
+  const [editForm, setEditForm] = useState({ productId: '', quantity: 1, orderType: 'Takeaway', paymentMethod: 'Cash', customerName: '', notes: '' })
+  const [addingToGroup, setAddingToGroup] = useState(null)
+  const [addForm, setAddForm] = useState({ productId: '', quantity: 1, notes: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [receiptGroup, setReceiptGroup] = useState(null)
   const [receiptIndex, setReceiptIndex] = useState(0)
+
+  useEffect(() => {
+    getProducts().then((list) => setProducts(list || [])).catch(() => {})
+  }, [])
 
   const fetchRecap = () => {
     setLoading(true)
@@ -104,12 +111,48 @@ export default function RekapHarian() {
   function handleEditClick(sale) {
     setEditingSale(sale)
     setEditForm({
+      productId: sale.productId || '',
       quantity: sale.quantity,
       orderType: sale.orderType || 'Takeaway',
       paymentMethod: sale.paymentMethod || 'Cash',
       customerName: sale.customerName || '',
       notes: sale.notes || '',
     })
+  }
+
+  function handleOpenAddItem(group) {
+    setAddingToGroup(group)
+    setAddForm({
+      productId: products[0]?.id ? String(products[0].id) : '',
+      quantity: 1,
+      notes: '',
+    })
+  }
+
+  async function handleAddItemToTx(e) {
+    e.preventDefault()
+    if (!addForm.productId || !addingToGroup?.length) return
+    setIsSubmitting(true)
+    const first = addingToGroup[0]
+    try {
+      await postSale({
+        productId: Number(addForm.productId),
+        quantity: Number(addForm.quantity),
+        saleDate: first.saleDate || selectedDate,
+        orderType: first.orderType || 'Takeaway',
+        paymentMethod: first.paymentMethod || 'Cash',
+        customerName: first.customerName || undefined,
+        notes: addForm.notes.trim() || undefined,
+        transactionId: first.transactionId || `TRX-${Date.now()}`,
+      })
+      showToast('Item berhasil ditambahkan ke transaksi', 'success')
+      setAddingToGroup(null)
+      fetchRecap()
+    } catch (err) {
+      showToast(err.message, 'error')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   async function handleUpdateSale(e) {
@@ -294,6 +337,14 @@ export default function RekapHarian() {
                          <button
                            type="button"
                            className="btn btn-ghost btn-sm"
+                           onClick={() => handleOpenAddItem(group)}
+                           title="Tambah Item ke Transaksi Ini"
+                         >
+                           + Item
+                         </button>
+                         <button
+                           type="button"
+                           className="btn btn-ghost btn-sm"
                            onClick={() => { setReceiptGroup(group); setReceiptIndex(allGroups.length - groupIdx) }}
                            title="Cetak Struk"
                          >
@@ -337,10 +388,22 @@ export default function RekapHarian() {
         <div className="modal-overlay" onClick={() => setEditingSale(null)}>
           <div className="modal-content animate-in" onClick={(e) => e.stopPropagation()}>
             <h3 className="modal-title">Edit Transaksi</h3>
-            <p style={{ marginBottom: '1rem', color: 'var(--text-muted)' }}>
-              Produk: <strong>{editingSale.productName}</strong>
-            </p>
             <form onSubmit={handleUpdateSale}>
+              <div className="form-group">
+                <label className="form-label">Produk</label>
+                <select
+                  className="form-input"
+                  value={editForm.productId}
+                  onChange={(e) => setEditForm({...editForm, productId: Number(e.target.value)})}
+                  required
+                >
+                  {products.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} ({formatRupiah(p.price)})
+                    </option>
+                  ))}
+                </select>
+              </div>
               <div className="form-group">
                 <label className="form-label">Tipe Pesanan</label>
                 <select
@@ -400,6 +463,65 @@ export default function RekapHarian() {
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
                   {isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {addingToGroup && createPortal(
+        <div className="modal-overlay" onClick={() => setAddingToGroup(null)}>
+          <div className="modal-content animate-in" onClick={(e) => e.stopPropagation()}>
+            <h3 className="modal-title">Tambah Item ke Transaksi</h3>
+            <p style={{ marginBottom: '1rem', color: 'var(--color-muted)', fontSize: 'var(--text-sm)' }}>
+              {addingToGroup[0]?.customerName ? `Pelanggan: ${addingToGroup[0].customerName} • ` : ''}
+              {addingToGroup[0]?.orderType || 'Takeaway'} • {addingToGroup[0]?.paymentMethod || 'Cash'}
+            </p>
+            <form onSubmit={handleAddItemToTx}>
+              <div className="form-group">
+                <label className="form-label">Pilih Produk</label>
+                <select
+                  className="form-input"
+                  value={addForm.productId}
+                  onChange={(e) => setAddForm({ ...addForm, productId: e.target.value })}
+                  required
+                >
+                  {products.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} — {formatRupiah(p.price)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Jumlah (Qty)</label>
+                <input
+                  type="number"
+                  className="form-input"
+                  value={addForm.quantity}
+                  onChange={(e) => setAddForm({ ...addForm, quantity: Math.max(1, Number(e.target.value)) })}
+                  min="1"
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Catatan (opsional)</label>
+                <textarea
+                  className="form-input form-textarea"
+                  value={addForm.notes}
+                  onChange={(e) => setAddForm({ ...addForm, notes: e.target.value })}
+                  rows={2}
+                  placeholder="Contoh: extra pedas..."
+                />
+              </div>
+              <div className="modal-actions">
+                <button type="button" className="btn btn-ghost" onClick={() => setAddingToGroup(null)}>
+                  Batal
+                </button>
+                <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                  {isSubmitting ? 'Menambahkan...' : '+ Tambah Item'}
                 </button>
               </div>
             </form>

@@ -534,21 +534,34 @@ router.get('/dashboard', async (req, res) => {
 router.put('/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const { quantity, orderType, customerName, notes, paymentMethod } = req.body;
+    const { productId, quantity, orderType, customerName, notes, paymentMethod } = req.body;
 
     const updates = {};
-    if (quantity !== undefined) {
-      // Need to fetch original unit_price to recalculate total_price
+    if (productId !== undefined || quantity !== undefined) {
       const [existingSale] = await db
         .select()
         .from(sales)
         .where(eq(sales.id, Number(id)))
         .limit(1);
-        
+
       if (!existingSale) return res.status(404).json({ success: false, error: 'Sale not found' });
-      
-      updates.quantity = Number(quantity);
-      updates.totalPrice = existingSale.unitPrice * Number(quantity);
+
+      let unitPrice = existingSale.unitPrice;
+      if (productId !== undefined && Number(productId) !== existingSale.productId) {
+        const [product] = await db
+          .select()
+          .from(products)
+          .where(eq(products.id, Number(productId)))
+          .limit(1);
+        if (!product) return res.status(404).json({ success: false, error: 'Product not found' });
+        updates.productId = Number(productId);
+        unitPrice = product.price;
+        updates.unitPrice = unitPrice;
+      }
+
+      const finalQty = quantity !== undefined ? Number(quantity) : existingSale.quantity;
+      updates.quantity = finalQty;
+      updates.totalPrice = (unitPrice * finalQty) - (existingSale.discount || 0);
     }
     
     if (orderType !== undefined) updates.orderType = orderType;
