@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { getProducts, createProduct, updateProduct, toggleProductActive } from '../utils/api'
 import { formatRupiah, getCategoryBadgeClass, formatCategoryName } from '../utils/format'
 import { showToast } from '../utils/toast'
@@ -202,7 +203,7 @@ export default function KelolaMenu() {
       </div>
 
       {/* Modal Form */}
-      {isModalOpen && (
+      {isModalOpen && createPortal(
         <div className="modal-overlay" onClick={handleCloseModal}>
           <div className="modal-content animate-in" onClick={(e) => e.stopPropagation()}>
             <h3 className="modal-title">{editingId ? 'Edit Produk' : 'Tambah Produk Baru'}</h3>
@@ -254,7 +255,8 @@ export default function KelolaMenu() {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   )

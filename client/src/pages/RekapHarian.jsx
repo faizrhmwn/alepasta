@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
 import StatCard from '../components/StatCard'
 import ReceiptModal from '../components/ReceiptModal'
@@ -332,7 +333,7 @@ export default function RekapHarian() {
       )}
 
       {/* Modal Edit Transaksi */}
-      {editingSale && (
+      {editingSale && createPortal(
         <div className="modal-overlay" onClick={() => setEditingSale(null)}>
           <div className="modal-content animate-in" onClick={(e) => e.stopPropagation()}>
             <h3 className="modal-title">Edit Transaksi</h3>
@@ -403,7 +404,8 @@ export default function RekapHarian() {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {receiptGroup && (
