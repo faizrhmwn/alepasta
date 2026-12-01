@@ -26,7 +26,7 @@ export default function RekapHarian() {
 
   // Edit State
   const [editingSale, setEditingSale] = useState(null)
-  const [editForm, setEditForm] = useState({ quantity: 1, orderType: 'Takeaway', paymentMethod: 'Cash', notes: '' })
+  const [editForm, setEditForm] = useState({ quantity: 1, orderType: 'Takeaway', paymentMethod: 'Cash', customerName: '', notes: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [receiptGroup, setReceiptGroup] = useState(null)
   const [receiptIndex, setReceiptIndex] = useState(0)
@@ -106,6 +106,7 @@ export default function RekapHarian() {
       quantity: sale.quantity,
       orderType: sale.orderType || 'Takeaway',
       paymentMethod: sale.paymentMethod || 'Cash',
+      customerName: sale.customerName || '',
       notes: sale.notes || '',
     })
   }
@@ -281,6 +282,9 @@ export default function RekapHarian() {
                          <span className="order-type-badge" style={{ background: firstSale.paymentMethod === 'QRIS' ? '#8E44AD' : '#27AE60' }}>
                            {firstSale.paymentMethod || 'Cash'}
                          </span>
+                         {firstSale.customerName && (
+                           <strong style={{ color: 'var(--color-ink)' }}>• {firstSale.customerName}</strong>
+                         )}
                        </div>
                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                          <span style={{ fontWeight: 'bold', color: 'var(--red)', fontSize: '0.9rem' }}>
@@ -368,6 +372,16 @@ export default function RekapHarian() {
                   onChange={(e) => setEditForm({...editForm, quantity: Math.max(1, Number(e.target.value))})}
                   min="1"
                   required
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Nama Pembeli</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  value={editForm.customerName}
+                  onChange={(e) => setEditForm({...editForm, customerName: e.target.value})}
+                  placeholder="Contoh: Nana / BIS 1 - Nana"
                 />
               </div>
               <div className="form-group">

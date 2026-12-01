@@ -140,6 +140,9 @@ export default function ReceiptModal({ group, receiptIndex = 1, onClose }) {
             <span>No.{receiptNo}</span>
             <span />
           </div>
+          {first.customerName && (
+            <div className="receipt-notes">Pelanggan: {first.customerName}</div>
+          )}
           {uniqueNotes.length > 0 && (
             <div className="receipt-notes">Ket: {uniqueNotes.join('; ')}</div>
           )}

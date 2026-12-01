@@ -40,6 +40,7 @@ export const sales = pgTable('sales', {
   saleDate: date('sale_date').notNull().defaultNow(),
   orderType: varchar('order_type', { length: 50 }).default('Dine-in'),
   paymentMethod: varchar('payment_method', { length: 50 }).default('Cash'),
+  customerName: varchar('customer_name', { length: 120 }),
   notes: text('notes'),
   discount: integer('discount').default(0),
   createdAt: timestamp('created_at').defaultNow(),

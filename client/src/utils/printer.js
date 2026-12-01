@@ -233,6 +233,11 @@ export function buildEscPosReceipt(group, logoBytes = null, customReceiptNo = nu
   pushText(padLine(timeStr, first.paymentMethod || 'Cash'))
   pushText(`No.${receiptNo}`)
 
+  if (first.customerName) {
+    for (const line of wrapText(`Pelanggan: ${first.customerName}`)) {
+      pushText(line)
+    }
+  }
   const uniqueNotes = [...new Set(group.map((g) => g.notes).filter(Boolean))]
   if (uniqueNotes.length > 0) {
     for (const line of wrapText(`Ket: ${uniqueNotes.join('; ')}`)) {
@@ -395,6 +400,7 @@ export function printReceiptBrowser(group, customReceiptNo = null) {
     <div class="row"><span>${escapeHtml(dateStr)}</span><span>${escapeHtml(first.orderType || 'Takeaway')}</span></div>
     <div class="row"><span>${escapeHtml(timeStr)}</span><span>${escapeHtml(first.paymentMethod || 'Cash')}</span></div>
     <div>No.${escapeHtml(receiptNo)}</div>
+    ${first.customerName ? `<div class="notes">Pelanggan: ${escapeHtml(first.customerName)}</div>` : ''}
     ${uniqueNotes.length > 0 ? `<div class="notes">Ket: ${escapeHtml(uniqueNotes.join('; '))}</div>` : ''}
     <div class="div"></div>
     ${itemsHtml}

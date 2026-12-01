@@ -162,14 +162,14 @@ export default function InputPenjualan() {
       const cleanName = customerName.trim();
       for (const item of cart) {
         const itemDiscount = !discountApplied ? totalDiscountNominal : 0;
-        const combinedNotes = [cleanName, item.notes].filter(Boolean).join(' - ');
         await postSale({
           productId: item.productId,
           quantity: item.quantity,
           saleDate: item.saleDate,
           orderType: item.orderType,
           paymentMethod: item.paymentMethod,
-          notes: combinedNotes || undefined,
+          customerName: cleanName || undefined,
+          notes: item.notes || undefined,
           toppingPrice: item.toppingPrice || 0,
           discount: itemDiscount,
           transactionId
@@ -527,6 +527,11 @@ export default function InputPenjualan() {
                                 <span style={{ marginLeft: '8px', fontSize: '0.75rem', color: 'var(--color-muted)' }}>
                                   {new Date(firstSale.createdAt).toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'})}
                                 </span>
+                                {firstSale.customerName && (
+                                  <span style={{ marginLeft: '8px', fontSize: '0.78rem', fontWeight: '600', color: 'var(--color-ink)' }}>
+                                    • {firstSale.customerName}
+                                  </span>
+                                )}
                                 {totalGroupDiscount > 0 && (
                                   <span style={{ marginLeft: '8px', fontSize: '0.75rem', color: 'var(--red)', fontWeight: 'bold' }}>
                                     (Diskon: {formatRupiah(totalGroupDiscount)})

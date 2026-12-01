@@ -49,7 +49,7 @@ function fillDateRange(rows, from, to) {
 // ── POST / ── Create sale ───────────────────────────────────────────────────────
 router.post('/', async (req, res) => {
   try {
-    const { productId, quantity = 1, saleDate, notes, toppingPrice = 0, orderType = 'Dine-in', paymentMethod = 'Cash', discount = 0, transactionId } = req.body;
+    const { productId, quantity = 1, saleDate, customerName, notes, toppingPrice = 0, orderType = 'Dine-in', paymentMethod = 'Cash', discount = 0, transactionId } = req.body;
 
     if (!productId) {
       return res.status(400).json({ success: false, error: 'productId is required' });
@@ -79,6 +79,7 @@ router.post('/', async (req, res) => {
         saleDate: saleDate || todayJakarta(),
         orderType,
         paymentMethod,
+        customerName: customerName || null,
         notes: notes || null,
         discount: Number(discount),
         transactionId
@@ -133,6 +134,7 @@ router.get('/daily', async (req, res) => {
         saleDate: sales.saleDate,
         orderType: sales.orderType,
         paymentMethod: sales.paymentMethod,
+        customerName: sales.customerName,
         notes: sales.notes,
         discount: sales.discount,
         transactionId: sales.transactionId,
@@ -468,6 +470,7 @@ router.get('/dashboard', async (req, res) => {
         saleDate: sales.saleDate,
         orderType: sales.orderType,
         paymentMethod: sales.paymentMethod,
+        customerName: sales.customerName,
         notes: sales.notes,
         discount: sales.discount,
         transactionId: sales.transactionId,
@@ -531,7 +534,7 @@ router.get('/dashboard', async (req, res) => {
 router.put('/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const { quantity, orderType, notes, paymentMethod } = req.body;
+    const { quantity, orderType, customerName, notes, paymentMethod } = req.body;
 
     const updates = {};
     if (quantity !== undefined) {
@@ -550,6 +553,7 @@ router.put('/:id', async (req, res) => {
     
     if (orderType !== undefined) updates.orderType = orderType;
     if (paymentMethod !== undefined) updates.paymentMethod = paymentMethod;
+    if (customerName !== undefined) updates.customerName = customerName;
     if (notes !== undefined) updates.notes = notes;
 
     if (Object.keys(updates).length === 0) {
