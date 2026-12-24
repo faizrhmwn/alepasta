@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Menu, Moon, Sun } from 'lucide-react'
 import { formatDate, getToday } from '../utils/format'
 import './Header.css'
 
@@ -21,8 +22,8 @@ export default function Header({ title, onMenuToggle }) {
   return (
     <header className="header">
       <div className="header-left">
-        <button className="header-menu-btn" onClick={onMenuToggle} title="Menu">
-          ☰
+        <button className="header-menu-btn" onClick={onMenuToggle} title="Menu" aria-label="Menu">
+          <Menu size={18} strokeWidth={1.5} />
         </button>
         <h1 className="header-title">{title}</h1>
       </div>
@@ -30,9 +31,14 @@ export default function Header({ title, onMenuToggle }) {
         <button
           onClick={toggleTheme}
           className="header-theme-btn"
-          title={theme === 'light' ? 'Dark Mode' : 'Light Mode'}
+          title={theme === 'light' ? 'Mode Gelap' : 'Mode Terang'}
+          aria-label={theme === 'light' ? 'Mode Gelap' : 'Mode Terang'}
         >
-          {theme === 'light' ? '🌙' : '☀️'}
+          {theme === 'light' ? (
+            <Moon size={16} strokeWidth={1.5} />
+          ) : (
+            <Sun size={16} strokeWidth={1.5} />
+          )}
         </button>
         <div className="header-date">{formatDate(today)}</div>
       </div>

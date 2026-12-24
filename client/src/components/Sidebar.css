@@ -34,18 +34,16 @@
 .sidebar-brand-name {
   font-family: var(--font-display);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-ink);
   letter-spacing: -0.01em;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .sidebar-brand-sub {
-  font-size: 10px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 400;
   color: var(--color-muted);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
 }
 
 /* Nav scroll area */
@@ -59,20 +57,22 @@
 }
 
 /* Section label */
+.nav-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .nav-section-label {
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--color-muted);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 0.75rem 0.625rem 0.25rem;
-  margin-top: 0.25rem;
+  padding: 1rem 0.75rem 0.25rem;
   font-family: var(--font-body);
 }
 
-.nav-section-label:first-child {
+.nav-section:first-child .nav-section-label {
   padding-top: 0.25rem;
-  margin-top: 0;
 }
 
 /* Nav links */
@@ -175,6 +175,7 @@
 .btn-logout {
   width: 100%;
   justify-content: center;
+  gap: 0.5rem;
   font-size: var(--text-xs);
   min-height: 36px;
   border-radius: 8px;

@@ -79,8 +79,8 @@
   --shadow-card: 0 4px 20px -6px oklch(8% 0.01 40 / 0.40);
 
   /* Tracking */
-  --tracking-display: -0.02em;
-  --display-weight: 700;
+  --tracking-display: -0.015em;
+  --display-weight: 600;
 
   /* Motion */
   --dur-short: 120ms;

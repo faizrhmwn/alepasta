@@ -1,28 +1,39 @@
 import { NavLink, useNavigate } from 'react-router-dom'
+import {
+  LayoutDashboard,
+  PlusCircle,
+  ClipboardList,
+  Calendar,
+  CalendarRange,
+  TrendingUp,
+  Wallet,
+  UtensilsCrossed,
+  LogOut,
+} from 'lucide-react'
 import './Sidebar.css'
 
 const navSections = [
   {
     label: 'Utama',
     items: [
-      { path: '/', icon: '📊', label: 'Dashboard' },
-      { path: '/input', icon: '➕', label: 'Input Penjualan' },
+      { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
+      { path: '/input', icon: PlusCircle, label: 'Input Penjualan' },
     ],
   },
   {
     label: 'Rekap',
     items: [
-      { path: '/rekap-harian', icon: '📋', label: 'Rekap Harian' },
-      { path: '/rekap-bulanan', icon: '📅', label: 'Rekap Bulanan' },
-      { path: '/rekap-rentang', icon: '📆', label: 'Rekap Kustom' },
-      { path: '/grafik', icon: '📈', label: 'Grafik' },
+      { path: '/rekap-harian', icon: ClipboardList, label: 'Rekap Harian' },
+      { path: '/rekap-bulanan', icon: Calendar, label: 'Rekap Bulanan' },
+      { path: '/rekap-rentang', icon: CalendarRange, label: 'Rekap Kustom' },
+      { path: '/grafik', icon: TrendingUp, label: 'Grafik' },
     ],
   },
   {
     label: 'Kelola',
     items: [
-      { path: '/bagi-hasil', icon: '💰', label: 'Bagi Hasil' },
-      { path: '/kelola-menu', icon: '🍔', label: 'Kelola Menu' },
+      { path: '/bagi-hasil', icon: Wallet, label: 'Bagi Hasil' },
+      { path: '/kelola-menu', icon: UtensilsCrossed, label: 'Kelola Menu' },
     ],
   },
 ]
@@ -48,26 +59,31 @@ export default function Sidebar({ isOpen, onClose }) {
           <img src="/logo-alepasta.png" alt="Alepasta" className="sidebar-logo-img" />
           <div>
             <div className="sidebar-brand-name">Alepasta</div>
-            <div className="sidebar-brand-sub">Dashboard</div>
+            <div className="sidebar-brand-sub">Kasir &amp; Rekap</div>
           </div>
         </div>
 
         <nav className="sidebar-nav">
           {navSections.map((section) => (
-            <div key={section.label}>
+            <div key={section.label} className="nav-section">
               <div className="nav-section-label">{section.label}</div>
-              {section.items.map((item) => (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  end={item.path === '/'}
-                  className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-                  onClick={onClose}
-                >
-                  <span className="nav-link-icon">{item.icon}</span>
-                  {item.label}
-                </NavLink>
-              ))}
+              {section.items.map((item) => {
+                const Icon = item.icon
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    end={item.path === '/'}
+                    className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                    onClick={onClose}
+                  >
+                    <span className="nav-link-icon">
+                      <Icon size={16} strokeWidth={1.5} />
+                    </span>
+                    {item.label}
+                  </NavLink>
+                )
+              })}
             </div>
           ))}
         </nav>
@@ -83,7 +99,8 @@ export default function Sidebar({ isOpen, onClose }) {
             </div>
           </div>
           <button className="btn btn-ghost btn-logout" onClick={handleLogout}>
-            🚪 Logout
+            <LogOut size={15} strokeWidth={1.5} />
+            <span>Logout</span>
           </button>
         </div>
       </aside>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { User, Lock, Eye, EyeOff } from 'lucide-react'
 import { login } from '../utils/api'
 import './Login.css'
 
@@ -37,7 +38,9 @@ export default function Login() {
           </div>
           <form onSubmit={handleSubmit}>
             <div className="login-input-group">
-              <span className="login-input-icon">👤</span>
+              <span className="login-input-icon">
+                <User size={16} strokeWidth={1.5} />
+              </span>
               <input
                 type="text"
                 className="form-input"
@@ -49,7 +52,9 @@ export default function Login() {
               />
             </div>
             <div className="login-input-group">
-              <span className="login-input-icon">🔒</span>
+              <span className="login-input-icon">
+                <Lock size={16} strokeWidth={1.5} />
+              </span>
               <input
                 type={showPassword ? 'text' : 'password'}
                 className="form-input"
@@ -62,8 +67,13 @@ export default function Login() {
                 type="button"
                 className="login-toggle-password"
                 onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
               >
-                {showPassword ? '🙈' : '👁'}
+                {showPassword ? (
+                  <EyeOff size={16} strokeWidth={1.5} />
+                ) : (
+                  <Eye size={16} strokeWidth={1.5} />
+                )}
               </button>
             </div>
             {error && <div className="login-error">{error}</div>}

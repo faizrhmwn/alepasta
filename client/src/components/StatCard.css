@@ -1,12 +1,8 @@
-/* Hallmark · Kiln · StatCard · v2.0.0 */
-
-/* ============================================
-   STAT CARD
-   ============================================ */
+/* Alepasta · StatCard · Unslopped */
 
 .stat-card {
   position: relative;
-  padding: 1.5rem;
+  padding: 1.25rem 1.5rem;
   border-radius: var(--radius-card);
   background: var(--color-paper-2);
   border: var(--rule-hair) solid var(--color-rule);
@@ -17,18 +13,6 @@
               border-color var(--dur-short) var(--ease-out);
 }
 
-/* Left accent line via pseudo-element using heat ramp */
-.stat-card::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--card-heat, var(--color-accent));
-  border-radius: var(--radius-card) 0 0 var(--radius-card);
-}
-
 .stat-card:hover {
   border-color: var(--color-rule-strong);
 }
@@ -37,15 +21,19 @@
   background: var(--color-paper-3);
 }
 
+.stat-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
 .stat-card-icon {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--color-muted);
-  font-size: var(--text-md);
   flex-shrink: 0;
 }
 
@@ -53,7 +41,7 @@
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-muted);
-  margin: 0 0 0.5rem;
+  margin: 0;
   font-family: var(--font-body);
 }
 
@@ -70,11 +58,16 @@
   min-width: 0;
 }
 
+.stat-card-accent .stat-card-value {
+  color: var(--color-accent);
+}
+
 .stat-card-subtitle {
   font-size: var(--text-sm);
   color: var(--color-ink-2);
   margin: 0.5rem 0 0;
   font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-card-trend {
@@ -84,8 +77,9 @@
   font-size: var(--text-xs);
   font-weight: 500;
   font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   padding: 0.125rem 0.5rem;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-well);
   margin-top: 0.5rem;
   background: var(--color-paper-3);
   color: var(--color-muted);
