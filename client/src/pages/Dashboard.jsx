@@ -156,45 +156,39 @@ export default function Dashboard() {
     recentSales,
   } = data || {}
 
+  function buildComparisonTrend(current, previous, periodLabel) {
+    const diff = current - previous
+    if (previous === 0) {
+      return current > 0
+        ? { direction: 'up', value: `${periodLabel === 'kemarin' ? 'Kemarin' : 'Bulan lalu'} Rp 0` }
+        : { direction: 'up', value: `Sama dengan ${periodLabel}` }
+    }
+    if (diff > 0) {
+      const ratio = current / previous
+      const ratioText = ratio.toFixed(1).replace(/\.0$/, '').replace('.', ',')
+      return { direction: 'up', value: `${ratioText}x lipat dari ${periodLabel}` }
+    }
+    if (diff < 0) {
+      const percentage = Math.round((Math.abs(diff) / previous) * 100)
+      return { direction: 'down', value: `${percentage}% dari ${periodLabel}` }
+    }
+    return { direction: 'up', value: `Sama dengan ${periodLabel}` }
+  }
+
   const todayRevenue = todayData?.revenue || 0
   let revenueTrend = null
 
   if (weeklyTrend && weeklyTrend.length >= 2) {
     const yesterdayData = weeklyTrend[weeklyTrend.length - 2]
-    const yesterdayRevenue = yesterdayData?.revenue || 0
-
-    const diff = todayRevenue - yesterdayRevenue
-
-    if (yesterdayRevenue === 0) {
-      revenueTrend =
-        todayRevenue > 0
-          ? { direction: 'up', value: 'Kemarin Rp 0' }
-          : { direction: 'up', value: 'Sama dengan kemarin' }
-    } else if (diff > 0) {
-      const ratio = todayRevenue / yesterdayRevenue
-      const ratioText = ratio.toFixed(1).replace(/\.0$/, '').replace('.', ',')
-      revenueTrend = { direction: 'up', value: `${ratioText}x lipat dari kemarin` }
-    } else if (diff < 0) {
-      const percentage = Math.round((Math.abs(diff) / yesterdayRevenue) * 100)
-      revenueTrend = { direction: 'down', value: `${percentage}% dari kemarin` }
-    } else {
-      revenueTrend = { direction: 'up', value: 'Sama dengan kemarin' }
-    }
+    revenueTrend = buildComparisonTrend(todayRevenue, yesterdayData?.revenue || 0, 'kemarin')
   }
 
-  let monthTrend = null
   const thisMonthRevenue = thisMonth?.revenue || 0
   const lastMonthRevenue = lastMonth?.revenue || 0
-
-  if (lastMonthRevenue > 0) {
-    const diffMonth = thisMonthRevenue - lastMonthRevenue
-    const percentageMonth = Math.round((Math.abs(diffMonth) / lastMonthRevenue) * 100)
-    if (diffMonth > 0) {
-      monthTrend = { direction: 'up', value: `${percentageMonth}% vs bulan lalu` }
-    } else if (diffMonth < 0) {
-      monthTrend = { direction: 'down', value: `${percentageMonth}% vs bulan lalu` }
-    }
-  }
+  const monthTrend =
+    lastMonthRevenue > 0
+      ? buildComparisonTrend(thisMonthRevenue, lastMonthRevenue, 'bulan lalu')
+      : null
 
   return (
     <div className="animate-in">
