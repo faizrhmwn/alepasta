@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
+import { Pencil } from 'lucide-react'
 import StatCard from '../components/StatCard'
 import ReceiptModal from '../components/ReceiptModal'
+import HoldDeleteButton from '../components/HoldDeleteButton'
 import { getDailyRecap, deleteSale, updateSale, getProducts, postSale } from '../utils/api'
 import {
   formatRupiah,
@@ -98,7 +100,6 @@ export default function RekapHarian() {
   const records = data?.records || []
 
   async function handleDelete(id) {
-    if (!window.confirm('Yakin ingin menghapus data penjualan ini?')) return
     try {
       await deleteSale(id)
       showToast('Penjualan berhasil dihapus', 'success')
@@ -369,8 +370,10 @@ export default function RekapHarian() {
                              <div className="record-total">{formatRupiah(rec.totalPrice)}</div>
                            </div>
                            <div className="record-actions" style={{ marginLeft: '1rem', display: 'flex', gap: '0.5rem' }}>
-                             <button className="btn-action edit" onClick={() => handleEditClick(rec)} title="Edit">✏️</button>
-                             <button className="btn-action delete" onClick={() => handleDelete(rec.id)} title="Hapus">🗑️</button>
+                             <button className="btn-action edit" onClick={() => handleEditClick(rec)} title="Edit" aria-label="Edit">
+                               <Pencil size={14} strokeWidth={1.5} />
+                             </button>
+                             <HoldDeleteButton onConfirm={() => handleDelete(rec.id)} title="Tahan untuk menghapus penjualan" />
                            </div>
                         </div>
                       ))}

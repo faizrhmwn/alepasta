@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
+import { ClipboardList, Printer, Loader2 } from 'lucide-react'
 import { getProducts, getDailyRecap, postSale, deleteSale } from '../utils/api'
 import ReceiptModal from '../components/ReceiptModal'
+import HoldDeleteButton from '../components/HoldDeleteButton'
 import {
   formatRupiah,
   formatDate,
@@ -19,6 +21,7 @@ export default function InputPenjualan() {
   const [todaySales, setTodaySales] = useState(null)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
+  const [saveSuccess, setSaveSuccess] = useState(false)
 
   // Form state
   const [saleDate, setSaleDate] = useState(today)
@@ -176,11 +179,14 @@ export default function InputPenjualan() {
         })
         discountApplied = true;
       }
-      showToast(`${cart.length} penjualan berhasil disimpan! 🎉`, 'success')
+      showToast(`${cart.length} penjualan berhasil disimpan`, 'success')
+      setSaveSuccess(true)
+      fetchTodaySales()
+      await new Promise((r) => setTimeout(r, 850))
+      setSaveSuccess(false)
       setCart([])
       setCustomerName('')
       setTransactionDiscount(0)
-      fetchTodaySales()
     } catch (err) {
       showToast(err.message, 'error')
     } finally {
@@ -189,7 +195,6 @@ export default function InputPenjualan() {
   }
 
   async function handleDeleteSale(id) {
-    if (!window.confirm('Hapus penjualan ini?')) return
     try {
       await deleteSale(id)
       showToast('Penjualan dihapus', 'success')
@@ -471,19 +476,32 @@ export default function InputPenjualan() {
                   )}
                 </div>
 
-                <div className="cart-total" style={{ color: 'var(--accent-primary)', fontSize: '1.2rem', fontWeight: 'bold' }}>
+                <div className="cart-total" style={{ color: 'var(--color-accent)', fontSize: '1.15rem', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                   <span>Total Akhir</span>
                   <span>{formatRupiah(Math.max(0, cartTotal - Math.floor(cartTotal * (transactionDiscount / 100))))}</span>
                 </div>
                 <button
-                  className="btn btn-primary btn-submit-all"
+                  className={`btn btn-primary btn-submit-all dynamic-save-btn ${saveSuccess ? 'is-saved' : ''}`}
                   onClick={submitCart}
                   disabled={submitting}
                   type="button"
                 >
-                  {submitting
-                    ? '⏳ Menyimpan...'
-                    : `✅ Submit Semua (${cart.length} item)`}
+                  {saveSuccess ? (
+                    <>
+                      <svg className="checkmark-draw" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" className="checkmark-circle" />
+                        <path d="M8 12.5l2.5 2.5 5.5-5.5" className="checkmark-tick" />
+                      </svg>
+                      <span>Tersimpan</span>
+                    </>
+                  ) : submitting ? (
+                    <>
+                      <Loader2 size={16} strokeWidth={1.75} className="btn-spin" />
+                      <span>Menyimpan...</span>
+                    </>
+                  ) : (
+                    <span>Simpan ({cart.length} item)</span>
+                  )}
                 </button>
               </div>
             )}
@@ -493,8 +511,9 @@ export default function InputPenjualan() {
         {/* Right Column - Today's Sales */}
         <div className="input-col">
           <div className="glass-card">
-            <h3 className="input-section-title">
-              📋 Penjualan Hari Ini
+            <h3 className="input-section-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <ClipboardList size={16} strokeWidth={1.5} style={{ color: 'var(--color-muted)' }} />
+              <span>Penjualan Hari Ini</span>
               <span className="today-date">{formatDate(today)}</span>
             </h3>
 
@@ -521,7 +540,7 @@ export default function InputPenjualan() {
                             <tr style={{ backgroundColor: 'var(--color-paper-3)' }}>
                               <td colSpan="3" style={{ borderBottom: '1px solid var(--color-rule)', padding: '8px 12px' }}>
                                 <span className="order-type-badge">{firstSale.orderType || 'Dine-in'}</span>
-                                <span className="order-type-badge" style={{ marginLeft: '4px', background: firstSale.paymentMethod === 'QRIS' ? '#8E44AD' : '#27AE60' }}>
+                                <span className={`payment-badge ${firstSale.paymentMethod === 'QRIS' ? 'qris' : 'cash'}`} style={{ marginLeft: '4px' }}>
                                   {firstSale.paymentMethod || 'Cash'}
                                 </span>
                                 <span style={{ marginLeft: '8px', fontSize: '0.75rem', color: 'var(--color-muted)' }}>
@@ -529,16 +548,16 @@ export default function InputPenjualan() {
                                 </span>
                                 {firstSale.customerName && (
                                   <span style={{ marginLeft: '8px', fontSize: '0.78rem', fontWeight: '600', color: 'var(--color-ink)' }}>
-                                    • {firstSale.customerName}
+                                    · {firstSale.customerName}
                                   </span>
                                 )}
                                 {totalGroupDiscount > 0 && (
-                                  <span style={{ marginLeft: '8px', fontSize: '0.75rem', color: 'var(--red)', fontWeight: 'bold' }}>
+                                  <span style={{ marginLeft: '8px', fontSize: '0.75rem', color: 'var(--color-danger)', fontWeight: 600 }}>
                                     (Diskon: {formatRupiah(totalGroupDiscount)})
                                   </span>
                                 )}
                               </td>
-                              <td style={{ fontWeight: 'bold', color: 'var(--red)', borderBottom: '1px solid var(--color-rule)', padding: '8px 12px' }}>
+                              <td style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: 'var(--color-ink)', borderBottom: '1px solid var(--color-rule)', padding: '8px 12px' }}>
                                 {formatRupiah(totalGroupPrice)}
                               </td>
                               <td style={{ borderBottom: '1px solid var(--color-rule)', padding: '8px 12px', textAlign: 'right' }}>
@@ -547,8 +566,9 @@ export default function InputPenjualan() {
                                   className="btn btn-ghost btn-sm"
                                   onClick={() => setReceiptGroup(group)}
                                   title="Cetak Struk"
+                                  aria-label="Cetak Struk"
                                 >
-                                  🖨️
+                                  <Printer size={15} strokeWidth={1.5} />
                                 </button>
                               </td>
                             </tr>
@@ -572,13 +592,10 @@ export default function InputPenjualan() {
                                 <td>{sale.quantity}</td>
                                 <td>{formatRupiah(sale.totalPrice)}</td>
                                 <td>
-                                  <button
-                                    className="btn-delete"
-                                    onClick={() => handleDeleteSale(sale.id)}
-                                    title="Hapus"
-                                  >
-                                    🗑️
-                                  </button>
+                                  <HoldDeleteButton
+                                    onConfirm={() => handleDeleteSale(sale.id)}
+                                    title="Tahan untuk menghapus penjualan"
+                                  />
                                 </td>
                               </tr>
                             ))}
@@ -616,6 +633,25 @@ export default function InputPenjualan() {
 
       {receiptGroup && (
         <ReceiptModal group={receiptGroup} onClose={() => setReceiptGroup(null)} />
+      )}
+
+      {cart.length > 0 && (
+        <div className="mobile-cart-bar">
+          <div className="mobile-cart-info">
+            <span className="mobile-cart-count">{cart.length} item</span>
+            <span className="mobile-cart-total">
+              {formatRupiah(Math.max(0, cartTotal - Math.floor(cartTotal * (transactionDiscount / 100))))}
+            </span>
+          </div>
+          <button
+            className={`btn btn-primary dynamic-save-btn ${saveSuccess ? 'is-saved' : ''}`}
+            onClick={submitCart}
+            disabled={submitting}
+            type="button"
+          >
+            {saveSuccess ? 'Tersimpan ✓' : submitting ? 'Menyimpan...' : 'Simpan'}
+          </button>
+        </div>
       )}
     </div>
   )

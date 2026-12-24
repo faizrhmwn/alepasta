@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
+import { Pencil } from 'lucide-react'
 import { getProducts, createProduct, updateProduct, toggleProductActive } from '../utils/api'
+import HoldDeleteButton from '../components/HoldDeleteButton'
 import { formatRupiah, getCategoryBadgeClass, formatCategoryName } from '../utils/format'
 import { showToast } from '../utils/toast'
 import './KelolaMenu.css'
@@ -73,8 +75,6 @@ export default function KelolaMenu() {
   }
 
   async function handleToggleActive(id, currentStatus) {
-    if (!window.confirm(`Yakin ingin menghapus produk ini dari menu? (Data penjualan lama akan tetap aman)`)) return
-    
     try {
       await toggleProductActive(id, !currentStatus)
       showToast(`Produk berhasil dihapus`, 'success')
@@ -177,16 +177,13 @@ export default function KelolaMenu() {
                       <td style={{ textAlign: 'right' }}>{formatRupiah(p.price)}</td>
                       <td style={{ textAlign: 'right' }}>
                         <div className="action-buttons">
-                          <button className="btn-action edit" onClick={() => handleOpenModal(p)} title="Edit">
-                            ✏️
+                          <button className="btn-action edit" onClick={() => handleOpenModal(p)} title="Edit" aria-label="Edit">
+                            <Pencil size={14} strokeWidth={1.5} />
                           </button>
-                          <button 
-                            className="btn-action delete" 
-                            onClick={() => handleToggleActive(p.id, p.isActive)}
-                            title="Hapus"
-                          >
-                            🗑️
-                          </button>
+                          <HoldDeleteButton
+                            onConfirm={() => handleToggleActive(p.id, p.isActive)}
+                            title="Tahan untuk menghapus produk dari menu"
+                          />
                         </div>
                       </td>
                     </tr>

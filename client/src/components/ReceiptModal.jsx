@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
+import { X } from 'lucide-react'
 import { formatRupiah } from '../utils/format'
 import {
   isBluetoothSupported,
@@ -91,8 +92,8 @@ export default function ReceiptModal({ group, receiptIndex = 1, onClose }) {
       <div className="receipt-modal-card animate-in" onClick={(e) => e.stopPropagation()}>
         <div className="receipt-modal-header">
           <h3>Cetak Struk</h3>
-          <button type="button" className="btn-action" onClick={onClose} title="Tutup">
-            ✕
+          <button type="button" className="btn-action" onClick={onClose} title="Tutup" aria-label="Tutup">
+            <X size={16} strokeWidth={1.5} />
           </button>
         </div>
 
@@ -121,7 +122,9 @@ export default function ReceiptModal({ group, receiptIndex = 1, onClose }) {
           )}
         </div>
 
-        <div className="receipt-paper" id="printable-receipt">
+        <div className="receipt-printer-slot">
+          <div className="receipt-printer-mouth" aria-hidden="true" />
+          <div className="receipt-paper receipt-paper-animate" id="printable-receipt">
           <img src="/logo-alepasta.png" alt="Alepasta" className="receipt-logo" />
           <div className="receipt-brand">ALEPASTA</div>
           <div className="receipt-tagline">Forget Your Diet, Come and Try It!</div>
@@ -193,6 +196,7 @@ export default function ReceiptModal({ group, receiptIndex = 1, onClose }) {
             <div>Terimakasih Telah Memesan</div>
             <div>Forget Your Diet, Come and Try It!</div>
           </div>
+        </div>
         </div>
 
         <div className="receipt-modal-actions">

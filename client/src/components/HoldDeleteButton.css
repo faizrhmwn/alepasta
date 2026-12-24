@@ -1,0 +1,42 @@
+.hold-delete-btn {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.hold-delete-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-danger);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 150ms var(--ease-out);
+  z-index: 0;
+  opacity: 0.9;
+}
+
+.hold-delete-btn.is-holding .hold-delete-fill {
+  transform: scaleX(1);
+  transition: transform var(--hold-ms, 850ms) linear;
+}
+
+.hold-delete-icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 150ms var(--ease-out);
+}
+
+.hold-delete-btn.is-holding .hold-delete-icon {
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hold-delete-btn.is-holding .hold-delete-fill {
+    transition-duration: 150ms;
+  }
+}
