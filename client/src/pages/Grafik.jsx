@@ -11,6 +11,7 @@ import {
   ResponsiveContainer,
   Cell,
 } from 'recharts'
+import { TrendingUp, Award, BarChart2 } from 'lucide-react'
 import { getChartData } from '../utils/api'
 import {
   formatRupiah,
@@ -159,7 +160,7 @@ export default function Grafik() {
       ) : (
         <div className="grafik-charts">
           <div className="glass-card">
-            <h3 className="grafik-chart-title">📈 Tren Penjualan Harian</h3>
+            <h3 className="grafik-chart-title" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}><TrendingUp size={16} strokeWidth={1.5} style={{ color: "var(--color-muted)" }} /><span>Tren Penjualan Harian</span></h3>
             {dailyData.length > 0 ? (
               <ResponsiveContainer width="100%" height={350}>
                 <AreaChart data={dailyData}>
@@ -217,14 +218,14 @@ export default function Grafik() {
               </ResponsiveContainer>
             ) : (
               <div className="empty-state">
-                <div className="empty-state-icon">📊</div>
+                <div className="empty-state-icon"><BarChart2 size={24} strokeWidth={1.5} /></div>
                 <p>Tidak ada data untuk rentang tanggal ini</p>
               </div>
             )}
           </div>
 
           <div className="glass-card">
-            <h3 className="grafik-chart-title">🏆 Top Menu Terlaris</h3>
+            <h3 className="grafik-chart-title" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}><Award size={16} strokeWidth={1.5} style={{ color: "var(--color-muted)" }} /><span>Top Menu Terlaris</span></h3>
             {byProduct.length > 0 ? (
               <ResponsiveContainer width="100%" height={400}>
                 <BarChart
@@ -272,7 +273,7 @@ export default function Grafik() {
               </ResponsiveContainer>
             ) : (
               <div className="empty-state">
-                <div className="empty-state-icon">📊</div>
+                <div className="empty-state-icon"><BarChart2 size={24} strokeWidth={1.5} /></div>
                 <p>Tidak ada data</p>
               </div>
             )}

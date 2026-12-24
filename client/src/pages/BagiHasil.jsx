@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { SlidersHorizontal, Calendar, BarChart2, Banknote, Wallet, ShoppingCart } from 'lucide-react'
 import StatCard from '../components/StatCard'
 import { getDashboard } from '../utils/api'
 import { formatRupiah } from '../utils/format'
@@ -42,7 +43,7 @@ export default function BagiHasil() {
   return (
     <div className="animate-in bagi-hasil-page">
       <div className="glass-card margin-control">
-        <h3>🎛️ Pengaturan Margin Laba</h3>
+        <h3 style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}><SlidersHorizontal size={16} strokeWidth={1.5} style={{ color: "var(--color-muted)" }} /><span>Pengaturan Margin Laba</span></h3>
         <p className="margin-desc">Atur persentase Laba Bersih yang ingin disisihkan. Sisa dari persentase ini akan dialokasikan sebagai Modal Belanja.</p>
         
         <div className="slider-container">
@@ -63,24 +64,24 @@ export default function BagiHasil() {
       </div>
 
       <div className="split-section">
-        <h3 className="dashboard-section-title">📅 Rekap Hari Ini</h3>
+        <h3 className="dashboard-section-title"><Calendar size={16} strokeWidth={1.5} style={{ color: "var(--color-muted)" }} /><span>Rekap Hari Ini</span></h3>
         <div className="dashboard-stats">
           <StatCard
-            icon="💵"
+            icon={Banknote}
             title="Total Omzet"
             value={formatRupiah(todayRevenue)}
             delay={0}
             color="#9CA3AF"
           />
           <StatCard
-            icon="💰"
+            icon={Wallet} accent
             title={`Laba Bersih (${profitMargin}%)`}
             value={formatRupiah(todayProfit)}
             delay={100}
-            color="#27AE60"
+            
           />
           <StatCard
-            icon="🛒"
+            icon={ShoppingCart}
             title={`Modal Belanja (${100 - profitMargin}%)`}
             value={formatRupiah(todayCapital)}
             delay={200}
@@ -90,24 +91,24 @@ export default function BagiHasil() {
       </div>
 
       <div className="split-section" style={{ marginTop: '2rem' }}>
-        <h3 className="dashboard-section-title">📊 Rekap Bulan Ini</h3>
+        <h3 className="dashboard-section-title"><BarChart2 size={16} strokeWidth={1.5} style={{ color: "var(--color-muted)" }} /><span>Rekap Bulan Ini</span></h3>
         <div className="dashboard-stats">
           <StatCard
-            icon="💵"
+            icon={Banknote}
             title="Total Omzet"
             value={formatRupiah(monthRevenue)}
             delay={0}
             color="#9CA3AF"
           />
           <StatCard
-            icon="💰"
+            icon={Wallet} accent
             title={`Laba Bersih (${profitMargin}%)`}
             value={formatRupiah(monthProfit)}
             delay={100}
-            color="#27AE60"
+            
           />
           <StatCard
-            icon="🛒"
+            icon={ShoppingCart}
             title={`Modal Belanja (${100 - profitMargin}%)`}
             value={formatRupiah(monthCapital)}
             delay={200}

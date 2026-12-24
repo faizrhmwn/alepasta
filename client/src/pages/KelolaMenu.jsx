@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { Pencil } from 'lucide-react'
+import { Pencil, UtensilsCrossed } from 'lucide-react'
 import { getProducts, createProduct, updateProduct, toggleProductActive } from '../utils/api'
 import HoldDeleteButton from '../components/HoldDeleteButton'
 import { formatRupiah, getCategoryBadgeClass, formatCategoryName } from '../utils/format'
@@ -121,7 +121,10 @@ export default function KelolaMenu() {
   return (
     <div className="animate-in kelola-menu-page">
       <div className="kelola-header">
-        <h2 className="page-title">🍔 Kelola Menu</h2>
+        <h2 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <UtensilsCrossed size={20} strokeWidth={1.5} style={{ color: 'var(--color-muted)' }} />
+          <span>Kelola Menu</span>
+        </h2>
         <button className="btn btn-primary btn-add-menu" onClick={() => handleOpenModal()}>
           + Tambah Produk
         </button>

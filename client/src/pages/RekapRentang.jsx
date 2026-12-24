@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Banknote, Package, Receipt, BarChart2, Calendar, UtensilsCrossed, Inbox } from 'lucide-react'
 import StatCard from '../components/StatCard'
 import { getRangeRecap } from '../utils/api'
 import {
@@ -117,45 +118,45 @@ export default function RekapRentang() {
         <>
           <div className="monthly-stats">
             <StatCard
-              icon="💰"
+              icon={Banknote} accent
               title="Total Pendapatan"
               value={formatRupiah(summary.totalRevenue)}
               subtitle={`Cash: ${formatRupiah(summary.totalCash || 0)} | QRIS: ${formatRupiah(summary.totalQris || 0)}`}
               delay={0}
             />
             <StatCard
-              icon="📦"
+              icon={Package}
               title="Total Item"
               value={`${summary.totalItems || 0} item`}
               delay={100}
-              color="#3498DB"
+              
             />
             <StatCard
-              icon="🧾"
+              icon={Receipt}
               title="Total Transaksi"
               value={`${summary.totalTransactions || 0} transaksi`}
               delay={150}
-              color="#9B59B6"
+              
             />
             <StatCard
-              icon="📊"
+              icon={BarChart2}
               title="Rata-rata / Hari"
               value={formatRupiah(summary.avgPerDay)}
               delay={200}
               color="#F1C40F"
             />
             <StatCard
-              icon="📅"
+              icon={Calendar}
               title="Hari Aktif Jualan"
               value={`${summary.daysWithSales || 0} hari`}
               delay={300}
-              color="#27AE60"
+              
             />
           </div>
 
           <div className="monthly-sections">
             <div className="glass-card">
-              <h3 className="monthly-section-title">📅 Breakdown Harian</h3>
+              <h3 className="monthly-section-title" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}><Calendar size={16} strokeWidth={1.5} style={{ color: "var(--color-muted)" }} /><span>Breakdown Harian</span></h3>
               {dailyBreakdown.length > 0 ? (
                 <div className="rekap-table-wrapper">
                   <table className="glass-table">
@@ -189,14 +190,14 @@ export default function RekapRentang() {
                 </div>
               ) : (
                 <div className="empty-state">
-                  <div className="empty-state-icon">📭</div>
+                  <div className="empty-state-icon"><Inbox size={24} strokeWidth={1.5} /></div>
                   <p>Belum ada data</p>
                 </div>
               )}
             </div>
 
             <div className="glass-card">
-              <h3 className="monthly-section-title">🍽️ Breakdown per Menu</h3>
+              <h3 className="monthly-section-title" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}><UtensilsCrossed size={16} strokeWidth={1.5} style={{ color: "var(--color-muted)" }} /><span>Breakdown per Menu</span></h3>
               {menuBreakdown.length > 0 ? (
                 <div className="rekap-table-wrapper">
                   <table className="glass-table">
@@ -232,7 +233,7 @@ export default function RekapRentang() {
                 </div>
               ) : (
                 <div className="empty-state">
-                  <div className="empty-state-icon">📭</div>
+                  <div className="empty-state-icon"><Inbox size={24} strokeWidth={1.5} /></div>
                   <p>Belum ada data</p>
                 </div>
               )}

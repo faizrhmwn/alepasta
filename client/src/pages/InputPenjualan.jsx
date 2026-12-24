@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { ClipboardList, Printer, Loader2 } from 'lucide-react'
+import { ClipboardList, Printer, Loader2, ShoppingCart, Inbox, X } from 'lucide-react'
 import { getProducts, getDailyRecap, postSale, deleteSale } from '../utils/api'
 import ReceiptModal from '../components/ReceiptModal'
 import HoldDeleteButton from '../components/HoldDeleteButton'
@@ -225,7 +225,7 @@ export default function InputPenjualan() {
         {/* Left Column - Input Form */}
         <div className="input-col">
           <div className="glass-card input-form-card">
-            <h3 className="input-section-title">🛒 Tambah Penjualan</h3>
+            <h3 className="input-section-title" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}><ShoppingCart size={16} strokeWidth={1.5} style={{ color: "var(--color-muted)" }} /><span>Tambah Penjualan</span></h3>
 
             <div className="form-group">
               <label className="form-label">Tanggal</label>
@@ -244,9 +244,9 @@ export default function InputPenjualan() {
                 value={orderType}
                 onChange={(e) => setOrderType(e.target.value)}
               >
-                <option value="Takeaway">🛍️ Takeaway</option>
-                <option value="GrabFood">🛵 GrabFood</option>
-                <option value="ShopeeFood">🛵 ShopeeFood</option>
+                <option value="Takeaway">Takeaway</option>
+                <option value="GrabFood">GrabFood</option>
+                <option value="ShopeeFood">ShopeeFood</option>
               </select>
             </div>
 
@@ -257,8 +257,8 @@ export default function InputPenjualan() {
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
               >
-                <option value="Cash">💵 Cash / Tunai</option>
-                <option value="QRIS">📱 QRIS / Transfer</option>
+                <option value="Cash">Cash / Tunai</option>
+                <option value="QRIS">QRIS / Transfer</option>
               </select>
             </div>
 
@@ -287,7 +287,7 @@ export default function InputPenjualan() {
               >
                 <option value="">-- Pilih Produk --</option>
                 {Object.entries(groupedProducts).map(([cat, items]) => (
-                  <optgroup key={cat} label={`📁 ${cat}`}>
+                  <optgroup key={cat} label={cat}>
                     {items.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name} — {formatRupiah(p.price)}
@@ -337,16 +337,16 @@ export default function InputPenjualan() {
             {/* Flavor Selection - For Pop Ice Milky */}
             {selectedProductData && selectedProductData.name.toLowerCase().includes('pop ice') && (
               <div className="form-group">
-                <label className="form-label">🥤 Pilihan Rasa Pop Ice</label>
+                <label className="form-label">Pilihan Rasa Pop Ice</label>
                 <select
                   className="form-input"
                   value={popIceFlavor}
                   onChange={(e) => setPopIceFlavor(e.target.value)}
                 >
-                  <option value="Cokelat">🍫 Cokelat</option>
-                  <option value="Permen Karet">🍬 Permen Karet</option>
-                  <option value="Blueberry">🫐 Blueberry</option>
-                  <option value="Strawberry">🍓 Strawberry</option>
+                  <option value="Cokelat">Cokelat</option>
+                  <option value="Permen Karet">Permen Karet</option>
+                  <option value="Blueberry">Blueberry</option>
+                  <option value="Strawberry">Strawberry</option>
                 </select>
               </div>
             )}
@@ -422,7 +422,7 @@ export default function InputPenjualan() {
             {cart.length > 0 && (
               <div className="cart-section">
                 <h4 className="cart-title">
-                  🧾 Keranjang{' '}
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}><ShoppingCart size={15} strokeWidth={1.5} style={{ color: "var(--color-muted)" }} />Keranjang </span>
                   <span className="cart-count">{cart.length}</span>
                 </h4>
                 <ul className="cart-list">
@@ -447,9 +447,7 @@ export default function InputPenjualan() {
                         onClick={() => removeFromCart(item.id)}
                         type="button"
                         title="Hapus"
-                      >
-                        ✕
-                      </button>
+                      ><X size={14} strokeWidth={1.5} /></button>
                     </li>
                   ))}
                 </ul>
@@ -620,7 +618,7 @@ export default function InputPenjualan() {
               </>
             ) : (
               <div className="empty-state">
-                <div className="empty-state-icon">📭</div>
+                <div className="empty-state-icon"><Inbox size={24} strokeWidth={1.5} /></div>
                 <p>Belum ada penjualan hari ini</p>
                 <p className="empty-state-sub">
                   Tambahkan penjualan lewat form di sebelah kiri
@@ -649,7 +647,7 @@ export default function InputPenjualan() {
             disabled={submitting}
             type="button"
           >
-            {saveSuccess ? 'Tersimpan ✓' : submitting ? 'Menyimpan...' : 'Simpan'}
+            {saveSuccess ? 'Tersimpan' : submitting ? 'Menyimpan...' : 'Simpan'}
           </button>
         </div>
       )}

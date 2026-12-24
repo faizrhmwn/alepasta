@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
-import { Pencil } from 'lucide-react'
+import { Pencil, Banknote, Smartphone, Package, Receipt, BarChart2, FileText, Clock, Printer, Inbox } from 'lucide-react'
 import StatCard from '../components/StatCard'
 import ReceiptModal from '../components/ReceiptModal'
 import HoldDeleteButton from '../components/HoldDeleteButton'
@@ -210,47 +210,47 @@ export default function RekapHarian() {
         <>
           <div className="rekap-stats">
             <StatCard
-              icon="💰"
+              icon={Banknote} accent
               title="Total Pendapatan"
               value={formatRupiah(summary.totalRevenue)}
               delay={0}
             />
             <StatCard
-              icon="💵"
+              icon={Banknote}
               title="Tunai / Cash"
               value={formatRupiah(summary.totalCash || 0)}
               delay={100}
-              color="#27AE60"
+              
             />
             <StatCard
-              icon="📱"
+              icon={Smartphone}
               title="QRIS / Digital"
               value={formatRupiah(summary.totalQris || 0)}
               delay={200}
-              color="#8E44AD"
+              
             />
           </div>
           
           <div className="rekap-stats" style={{ marginTop: '1rem' }}>
             <StatCard
-              icon="📦"
+              icon={Package}
               title="Total Item"
               value={`${summary.totalItems || 0} item`}
               delay={300}
-              color="#3498DB"
+              
             />
             <StatCard
-              icon="🧾"
+              icon={Receipt}
               title="Total Transaksi"
               value={`${summary.totalTransactions || 0} transaksi`}
               delay={400}
-              color="#E67E22"
+              
             />
           </div>
 
           {items.length > 0 ? (
             <div className="glass-card">
-              <h3 className="records-title">📊 Ringkasan per Produk</h3>
+              <h3 className="records-title" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}><BarChart2 size={16} strokeWidth={1.5} style={{ color: "var(--color-muted)" }} /><span>Ringkasan per Produk</span></h3>
               <div className="rekap-table-wrapper">
                 <table className="glass-table">
                   <thead>
@@ -303,7 +303,7 @@ export default function RekapHarian() {
           ) : (
             <div className="glass-card">
               <div className="empty-state">
-                <div className="empty-state-icon">📭</div>
+                <div className="empty-state-icon"><Inbox size={24} strokeWidth={1.5} /></div>
                 <p>Belum ada penjualan pada tanggal ini</p>
               </div>
             </div>
@@ -311,7 +311,7 @@ export default function RekapHarian() {
 
           {records.length > 0 && (
             <div className="glass-card records-section">
-              <h3 className="records-title">📝 Detail Transaksi</h3>
+              <h3 className="records-title" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}><FileText size={16} strokeWidth={1.5} style={{ color: "var(--color-muted)" }} /><span>Detail Transaksi</span></h3>
               {groupSalesByTransaction(records).map((group, groupIdx, allGroups) => {
                 const firstSale = group[0]
                 const dateObj = new Date(firstSale.createdAt)
@@ -322,7 +322,7 @@ export default function RekapHarian() {
                   <div key={groupIdx} style={{ marginBottom: '1rem', background: 'var(--color-paper-2)', borderRadius: 'var(--radius-card)', border: '1px solid var(--color-rule)', overflow: 'hidden' }}>
                     <div style={{ padding: '10px 16px', background: 'var(--color-paper-3)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--color-rule)' }}>
                        <div style={{ fontSize: '0.85rem', color: 'var(--color-muted)', display: 'flex', gap: '8px', alignItems: 'center' }}>
-                         <strong>🕒 {time}</strong>
+                         <strong style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}><Clock size={14} strokeWidth={1.5} style={{ color: "var(--color-muted)" }} />{time}</strong>
                          <span className="order-type-badge">{firstSale.orderType || 'Dine-in'}</span>
                          <span className="order-type-badge" style={{ background: firstSale.paymentMethod === 'QRIS' ? '#8E44AD' : '#27AE60' }}>
                            {firstSale.paymentMethod || 'Cash'}
@@ -349,7 +349,7 @@ export default function RekapHarian() {
                            onClick={() => { setReceiptGroup(group); setReceiptIndex(allGroups.length - groupIdx) }}
                            title="Cetak Struk"
                          >
-                           🖨️ Struk
+                           <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}><Printer size={14} strokeWidth={1.5} />Struk</span>
                          </button>
                        </div>
                     </div>
@@ -414,9 +414,9 @@ export default function RekapHarian() {
                   value={editForm.orderType}
                   onChange={(e) => setEditForm({...editForm, orderType: e.target.value})}
                 >
-                  <option value="Takeaway">🛍️ Takeaway</option>
-                  <option value="GrabFood">🛵 GrabFood</option>
-                  <option value="ShopeeFood">🛵 ShopeeFood</option>
+                  <option value="Takeaway">Takeaway</option>
+                  <option value="GrabFood">GrabFood</option>
+                  <option value="ShopeeFood">ShopeeFood</option>
                 </select>
               </div>
               <div className="form-group">
@@ -426,8 +426,8 @@ export default function RekapHarian() {
                   value={editForm.paymentMethod}
                   onChange={(e) => setEditForm({...editForm, paymentMethod: e.target.value})}
                 >
-                  <option value="Cash">💵 Cash</option>
-                  <option value="QRIS">📱 QRIS</option>
+                  <option value="Cash">Cash</option>
+                  <option value="QRIS">QRIS</option>
                 </select>
               </div>
               <div className="form-group">
