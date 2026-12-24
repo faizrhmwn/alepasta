@@ -164,20 +164,21 @@ export default function Dashboard() {
     const yesterdayRevenue = yesterdayData?.revenue || 0
 
     const diff = todayRevenue - yesterdayRevenue
-    let percentage = 0
 
     if (yesterdayRevenue === 0) {
-      percentage = todayRevenue > 0 ? 100 : 0
-    } else {
-      percentage = Math.round((Math.abs(diff) / yesterdayRevenue) * 100)
-    }
-
-    if (diff > 0) {
-      revenueTrend = { direction: 'up', value: `${percentage}% vs kemarin` }
+      revenueTrend =
+        todayRevenue > 0
+          ? { direction: 'up', value: 'Kemarin Rp 0' }
+          : { direction: 'up', value: 'Sama dengan kemarin' }
+    } else if (diff > 0) {
+      const ratio = todayRevenue / yesterdayRevenue
+      const ratioText = ratio.toFixed(1).replace(/\.0$/, '').replace('.', ',')
+      revenueTrend = { direction: 'up', value: `${ratioText}x lipat dari kemarin` }
     } else if (diff < 0) {
-      revenueTrend = { direction: 'down', value: `${percentage}% vs kemarin` }
+      const percentage = Math.round((Math.abs(diff) / yesterdayRevenue) * 100)
+      revenueTrend = { direction: 'down', value: `${percentage}% dari kemarin` }
     } else {
-      revenueTrend = { direction: 'up', value: `0% vs kemarin` }
+      revenueTrend = { direction: 'up', value: 'Sama dengan kemarin' }
     }
   }
 
